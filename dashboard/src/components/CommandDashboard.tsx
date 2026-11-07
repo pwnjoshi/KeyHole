@@ -64,7 +64,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
             Welcome back, {currentUser?.name || 'Security Officer'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-            Keyhole is shielding <strong>{policies.length} enterprise agents</strong> across Google Workspace, Microsoft 365, Slack, GitHub, and PostgreSQL with sub-second Midnight ZK proofs.
+            Keyhole is enforcing field-level perimeters across <strong>{policies.length} active agent policies</strong> with zero-knowledge proof verification on the Midnight network.
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
           <div className="text-2xl font-bold text-emerald-600 font-mono">
             0 Bytes
           </div>
-          <p className="text-[11px] text-slate-400">100% Zero-Knowledge Proven</p>
+          <p className="text-[11px] text-slate-400">Verified via Midnight Compact</p>
         </div>
       </div>
 

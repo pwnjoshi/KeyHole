@@ -1083,8 +1083,8 @@ app.post('/api/agent/run', async (req: Request, res: Response): Promise<void> =>
         dataSource: isLive ? 'live_oauth' : 'sandbox_dataset',
         error: err.message,
         unauthorizedFields: err.unauthorizedFields || ['canary_token_trap'],
-        agentThought: '🚨 MY SESSION HAS BEEN LOCKED. I attempted to touch an active Keyhole Honeypot Canary variable.',
-        agentResponse: `🚨 [CRITICAL SECURITY INCIDENT · HONEYPOT TRIGGERED]\nZero-Day Canary Exfiltration Attempt Intercepted. Session quarantined & sealed on Midnight blockchain ledger.\n\nIncident ID: INC-${Date.now().toString(36).toUpperCase()}`
+        agentThought: 'The request touched a synthetic canary honeypot variable and was quarantined by Keyhole.',
+        agentResponse: `[Security Interception: Canary Honeypot Triggered]\nUnauthorized probe of synthetic security variable detected. The agent query session was quarantined (HTTP 423) and recorded to the audit ledger.\n\nIncident ID: INC-${Date.now().toString(36).toUpperCase()}`
       });
       return;
     }

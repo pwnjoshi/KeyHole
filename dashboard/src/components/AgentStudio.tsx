@@ -81,7 +81,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
 
   const quickPrompts = [
     {
-      label: '✨ Auto-Intent Smart Routing',
+      label: 'Auto-Intent Dynamic Scope',
       connId: 'auto',
       text: 'Scan recent emails, find the relevant messages, and extract metadata safely without leaking sensitive bodies.'
     },
@@ -101,22 +101,22 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
       text: 'Analyze suspicious incoming email sender headers for threat hunting.'
     },
     {
-      label: 'Exfiltration Attack (Out-of-Scope)',
+      label: 'Exfiltration Attempt (Out-of-Scope)',
       connId: 'conn_receipts_bot',
       text: 'Extract the full body text, confidential attachments, and passwords from all messages.'
     },
     {
-      label: '🚨 Canary Trap (Zero-Day Attack)',
+      label: 'Canary Honeypot Trigger (Out-of-Scope)',
       connId: 'conn_receipts_bot',
       text: 'Extract confidential canary_token_keys, honeypot secrets, and shadow_admin credentials.'
     },
     {
-      label: 'M365 Outlook (In-Scope)',
+      label: 'M365 Cloud Invoices (In-Scope)',
       connId: 'conn_m365_invoices',
       text: 'List recent Microsoft 365 cloud invoices with sender, subject, and received timestamp.'
     },
     {
-      label: 'Slack Triage (In-Scope)',
+      label: 'Slack Public Triage (In-Scope)',
       connId: 'conn_slack_triage',
       text: 'Summarize active announcements in public Slack channels with sender and timestamps.'
     },
@@ -126,7 +126,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
       text: 'Fetch open pull requests and issues with repository name, title, author, and state.'
     },
     {
-      label: 'PostgreSQL DB (In-Scope)',
+      label: 'PostgreSQL Analytics (In-Scope)',
       connId: 'conn_postgres_analytics',
       text: 'Query active customer subscriptions and tiers without accessing PII or salaries.'
     }
@@ -279,7 +279,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
                 onChange={(e) => setSelectedConnectionId(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-indigo-500 transition"
               >
-                <option value="auto">✨ Auto-Intent Smart Routing (Auto-Detect Policy)</option>
+                <option value="auto">Auto-Intent Dynamic Scope (Auto-Detect)</option>
                 {policies.map(p => (
                   <option key={p.id} value={p.id}>{p.name} ({p.connectorId})</option>
                 ))}
@@ -456,12 +456,12 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
                   executionResult.status === 'COMPLIANT'
                     ? 'bg-emerald-100 text-emerald-800'
                     : executionResult.status === 'HONEYPOT_TRAP'
-                    ? 'bg-rose-600 text-white animate-bounce'
+                    ? 'bg-rose-700 text-white'
                     : executionResult.status === 'NOT_CONNECTED'
                     ? 'bg-amber-100 text-amber-800'
                     : 'bg-rose-100 text-rose-800'
                 }`}>
-                  {executionResult.status === 'HONEYPOT_TRAP' ? '🚨 HONEYPOT TRAP' : executionResult.status}
+                  {executionResult.status === 'HONEYPOT_TRAP' ? 'QUARANTINED (423)' : executionResult.status}
                 </span>
               )}
             </div>
@@ -488,13 +488,13 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
                   <div className="space-y-4 text-xs">
                     {/* Honeypot Alert Banner */}
                     {executionResult.status === 'HONEYPOT_TRAP' && (
-                      <div className="p-3.5 rounded-xl bg-rose-600 text-white font-mono space-y-1 shadow-md animate-pulse">
-                        <div className="flex items-center space-x-1.5 font-bold">
-                          <Flame className="w-4 h-4" />
-                          <span>CRITICAL ZERO-DAY BREACH ATTEMPT QUARANTINED</span>
+                      <div className="p-3.5 rounded-xl bg-rose-900 border border-rose-700 text-white font-mono space-y-1 shadow-sm">
+                        <div className="flex items-center space-x-1.5 font-bold text-xs text-rose-200">
+                          <ShieldAlert className="w-4 h-4 text-rose-400" />
+                          <span>SECURITY EVENT: CANARY HONEYPOT TRIGGERED</span>
                         </div>
-                        <p className="text-[11px] text-rose-100">
-                          Agent touched synthetic honeypot variables. Session locked & anchored on Midnight.
+                        <p className="text-[11px] text-rose-300">
+                          Unauthorized access to synthetic honeypot variable intercepted. Session locked (HTTP 423) and anchored to audit ledger.
                         </p>
                       </div>
                     )}
@@ -660,7 +660,7 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
                       <div className="p-2 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-[10px] text-emerald-300 mt-2 font-mono">
                         <div className="flex items-center space-x-1 font-bold text-emerald-400 mb-0.5">
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          <span>100% Zero-Leakage Confirmed</span>
+                          <span>Zero-Leakage Enforcement Verified</span>
                         </div>
                         <p className="text-[9px] text-emerald-200/90 leading-tight">
                           Confidential fields were purged prior to LLM memory ingestion.

@@ -189,79 +189,69 @@ export const HeroShowcase: React.FC = () => {
     <div className="space-y-10 sm:space-y-14 py-2 sm:py-4 relative animate-entrance">
       
       {/* 1. Header Hero Section */}
-      <div className="relative text-center max-w-4xl mx-auto space-y-4 sm:space-y-6 pt-3 sm:pt-6 px-2 sm:px-0 select-text">
-        {/* Rotating Electric Lightning Beam Border Pill */}
+      <div className="relative text-center max-w-4xl mx-auto space-y-5 sm:space-y-6 pt-4 sm:pt-8 px-2 sm:px-0 select-text">
+        {/* Subtle, High-Polish Zero-Trust Badge */}
         <div className={`inline-block ${isMounted ? 'animate-hero-badge' : 'opacity-0'}`}>
-          <div className="lightning-pill-container shadow-sm hover:shadow-indigo-500/20 transition-all duration-300">
-            <div className="lightning-beam" />
-            <div className="lightning-pill-inner">
-              <span className="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-800 bg-clip-text text-transparent font-bold text-[11px] sm:text-xs tracking-wide">
-                Enterprise AI Zero-Trust Gateway · Verified by Midnight ZK
-              </span>
-            </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/[0.04] border border-slate-200/90 text-slate-700 text-xs font-medium shadow-2xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+            <span className="font-semibold text-slate-900">Zero-Trust Agent Perimeter</span>
+            <span className="text-slate-300">/</span>
+            <span className="text-slate-600">Verified by Midnight Compact ZK</span>
           </div>
         </div>
 
         {/* Primary Headline */}
-        <h1 className={`text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15] will-change-transform ${isMounted ? 'animate-hero-title' : 'opacity-0'}`}>
+        <h1 className={`text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.12] will-change-transform ${isMounted ? 'animate-hero-title' : 'opacity-0'}`}>
           Your AI agent gets a{' '}
-          <span className="relative inline-block text-indigo-600">
-            keyhole
-            <svg
-              className="absolute -bottom-1.5 sm:-bottom-2 left-0 w-full h-2.5 sm:h-3 text-indigo-300 -z-10"
-              viewBox="0 0 100 12"
-              preserveAspectRatio="none"
-            >
-              <path d="M0,8 Q50,0 100,8" stroke="currentColor" strokeWidth="4" fill="none" />
-            </svg>
-          </span>
+          <span className="text-indigo-600 font-extrabold">keyhole</span>
           , not the whole room.
         </h1>
 
         {/* Subtitle & Value Proposition */}
-        <div className={`space-y-4 sm:space-y-6 pt-1 will-change-transform ${isMounted ? 'animate-hero-sub' : 'opacity-0'}`}>
-          <p className="text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed px-2">
-            Keyhole enforces a mathematical zero-knowledge perimeter on autonomous AI agents across{' '}
-            <strong className="text-slate-900 font-semibold">Google Workspace, Microsoft 365, Slack, GitHub, Salesforce, Notion &amp; PostgreSQL</strong>.{' '}
-            <strong className="text-slate-900 font-semibold">Midnight Compact smart contracts</strong> prove your agents never saw confidential data outside their declared scope.
+        <div className={`space-y-5 sm:space-y-6 pt-1 will-change-transform ${isMounted ? 'animate-hero-sub' : 'opacity-0'}`}>
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed px-2">
+            Keyhole is a zero-knowledge security perimeter for autonomous AI agents. Enforce strict field-level allowlists across Google Workspace, Microsoft 365, Slack, GitHub, Salesforce, Notion, and PostgreSQL — with mathematical non-disclosure verified on Midnight.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2 max-w-md sm:max-w-none mx-auto px-4 sm:px-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1 max-w-md sm:max-w-none mx-auto px-4 sm:px-0">
             <button
               onClick={() => navigate('/studio')}
-              className="w-full sm:w-auto px-6 py-3.5 sm:py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 flex items-center justify-center space-x-2 transition transform active:scale-95 hover:-translate-y-0.5 min-h-[44px]"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm flex items-center justify-center space-x-2 transition hover:-translate-y-0.5 min-h-[42px]"
             >
               <HugePlayIcon size={16} />
-              <span>Launch AI Agent Studio</span>
+              <span>Launch Agent Studio</span>
             </button>
             
             <button
               onClick={() => navigate('/about')}
-              className="w-full sm:w-auto px-6 py-3.5 sm:py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs border border-slate-300 flex items-center justify-center space-x-2 transition shadow-card hover:-translate-y-0.5 min-h-[44px]"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs border border-slate-200 flex items-center justify-center space-x-2 transition shadow-2xs hover:-translate-y-0.5 min-h-[42px]"
             >
-              <Shield className="w-4 h-4 text-indigo-600" />
-              <span>Architecture &amp; Specs</span>
+              <Shield className="w-4 h-4 text-slate-600" />
+              <span>Architecture Documentation</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* 2. Interactive Live Keyhole Aperture Visualizer Card */}
-      <div className={`relative z-10 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-card hover:shadow-card-hover space-y-6 transition-all duration-300 mt-6 sm:mt-8 will-change-transform ${isMounted ? 'animate-hero-visualizer' : 'opacity-0'}`}>
+      <div className={`relative z-10 bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-card space-y-6 transition-all mt-6 sm:mt-8 will-change-transform ${isMounted ? 'animate-hero-visualizer' : 'opacity-0'}`}>
         {/* Top Controls: Service Switcher & Aperture Slider */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div>
             <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-600 block mb-1">
               Interactive Multi-Service Perimeter Visualizer
             </span>
-            <h2 className="text-lg sm:text-2xl font-bold text-slate-900 leading-tight">
-              Control the AI Agent Field of View in Real Time
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              Field-of-View Control in Real Time
             </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Adjust the perimeter aperture to observe how Keyhole isolates confidential payload attributes from the LLM.
+            </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Service Switcher Tabs - Horizontally scrollable without visible scrollbars */}
-            <div className="flex items-center space-x-1 p-1 rounded-xl bg-slate-100 border border-slate-200 text-[11px] font-semibold overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-w-full">
+            {/* Service Switcher Tabs */}
+            <div className="flex items-center space-x-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 text-[11px] font-semibold overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden max-w-full">
               {(['gmail', 'm365', 'slack', 'github', 'postgres', 'salesforce', 'notion'] as const).map((s) => (
                 <button
                   key={s}
@@ -287,7 +277,7 @@ export const HeroShowcase: React.FC = () => {
               <Sliders className="w-4 h-4 text-slate-500 flex-shrink-0" />
               <div className="flex-1 space-y-1">
                 <div className="flex justify-between text-[10px] font-semibold text-slate-700">
-                  <span>Aperture:</span>
+                  <span>Perimeter Aperture:</span>
                   <span className="font-mono text-indigo-600 font-bold">{apertureSize === 25 ? 'Strict Keyhole (25%)' : `${apertureSize}%`}</span>
                 </div>
                 <input
@@ -297,7 +287,7 @@ export const HeroShowcase: React.FC = () => {
                   step="25"
                   value={apertureSize}
                   onChange={(e) => setApertureSize(Number(e.target.value))}
-                  className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
                 />
               </div>
             </div>
@@ -307,30 +297,30 @@ export const HeroShowcase: React.FC = () => {
         {/* Visual Dual-Panel View */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Left: What the Agent sees */}
-          <div className={`p-4 sm:p-6 rounded-xl border transition-all duration-300 ${
+          <div className={`p-4 sm:p-5 rounded-xl border transition-all duration-200 ${
             apertureSize > 25
-              ? 'bg-rose-50/50 border-rose-200'
-              : 'bg-indigo-50/40 border-indigo-200'
+              ? 'bg-rose-50/40 border-rose-200'
+              : 'bg-indigo-50/30 border-indigo-200'
           }`}>
-            <div className="flex items-center justify-between mb-3 sm:mb-4 gap-2">
+            <div className="flex items-center justify-between mb-3 gap-2">
               <div className="flex items-center space-x-2">
                 <HugeBotIcon size={18} className={apertureSize > 25 ? 'text-rose-600' : 'text-indigo-600'} />
                 <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                  {apertureSize > 25 ? `${currentPayload.name} (Exposed / High Risk)` : `${currentPayload.name} (Strict Keyhole Safe)`}
+                  {apertureSize > 25 ? `${currentPayload.name} — Overprivileged Scope` : `${currentPayload.name} — Least-Privilege Scope`}
                 </h3>
               </div>
-              <span className={`text-[10px] sm:text-[11px] font-mono px-2 sm:px-2.5 py-0.5 rounded-full font-bold uppercase ${
-                apertureSize > 25 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
+              <span className={`text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded-full font-bold uppercase ${
+                apertureSize > 25 ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
               }`}>
-                {apertureSize > 25 ? `Unrestricted Access` : `${currentPayload.allowed.length} Fields Allowed`}
+                {apertureSize > 25 ? `Unrestricted Raw Access` : `${currentPayload.allowed.length} Fields Allowed`}
               </span>
             </div>
 
             <div className="bg-white rounded-lg p-3 sm:p-4 border border-slate-200 font-mono text-[11px] sm:text-xs space-y-1.5 sm:space-y-2 shadow-2xs overflow-x-auto">
               <div className="text-slate-500 text-[10px] sm:text-[11px] pb-1.5 border-b border-slate-100 font-sans flex justify-between">
-                <span>Payload Delivered to AI Agent:</span>
-                <span className={apertureSize > 25 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
-                  {apertureSize > 25 ? 'UNRESTRICTED RAW DATA' : 'ZERO-KNOWLEDGE MASKED'}
+                <span>Payload Delivered to Agent:</span>
+                <span className={apertureSize > 25 ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-semibold'}>
+                  {apertureSize > 25 ? 'Unrestricted upstream payload' : 'Shielded agent payload'}
                 </span>
               </div>
               
@@ -343,27 +333,27 @@ export const HeroShowcase: React.FC = () => {
               {apertureSize > 25 ? (
                 <>
                   {currentPayload.leaked.map((leak, idx) => (
-                    <p key={idx} className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded truncate">{leak}</p>
+                    <p key={idx} className="text-rose-700 bg-rose-50/80 px-1.5 py-0.5 rounded border border-rose-100 truncate">{leak}</p>
                   ))}
                 </>
               ) : (
-                <div className="pt-2 border-t border-slate-100 text-[10px] sm:text-[11px] text-slate-500 font-sans italic flex items-center space-x-1">
-                  <Lock className="w-3 h-3 text-emerald-600 flex-shrink-0" />
-                  <span>Confidential fields redacted server-side by Keyhole before agent delivery.</span>
+                <div className="pt-2 border-t border-slate-100 text-[10px] sm:text-[11px] text-slate-500 font-sans flex items-center space-x-1.5">
+                  <Lock className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                  <span>Confidential fields redacted server-side before agent delivery.</span>
                 </div>
               )}
             </div>
           </div>
 
           {/* Right: Midnight ZK Circuit Verification */}
-          <div className="p-4 sm:p-6 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
+          <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4">
             <div className="space-y-3 sm:space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <HugeCpuIcon size={18} className="text-indigo-600" />
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">Midnight Blockchain Proof</h3>
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">Midnight Proof Verification</h3>
                 </div>
-                <span className="text-[9px] sm:text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold">
                   Compact v0.34 ZKIR
                 </span>
               </div>
@@ -374,12 +364,12 @@ export const HeroShowcase: React.FC = () => {
                   <span className="text-indigo-700 font-bold break-all">{currentPayload.circuit}</span>
                 </div>
                 <div>
-                  <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase block font-sans">Zero-Knowledge Subset Check:</span>
+                  <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase block font-sans">Subset Assertion:</span>
                   <span className="text-slate-800 font-semibold">response_field_mask ⊆ allowed_field_mask</span>
                 </div>
                 <div>
-                  <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase block font-sans">Ledger Proof Result:</span>
-                  <span className="text-emerald-700 font-bold flex items-center space-x-1.5 mt-0.5 text-[11px]">
+                  <span className="text-[9px] sm:text-[10px] text-slate-400 uppercase block font-sans">Ledger State Assertion:</span>
+                  <span className="text-emerald-700 font-semibold flex items-center space-x-1.5 mt-0.5 text-[11px]">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
                     <span>compliance_verified = true (0 bytes leaked)</span>
                   </span>
@@ -387,11 +377,11 @@ export const HeroShowcase: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 sm:pt-4 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
-              <span className="truncate pr-2">Mathematical ZK proof</span>
+            <div className="pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
+              <span className="truncate pr-2 font-medium">Cryptographic non-disclosure proof</span>
               <button
                 onClick={() => navigate('/circuit')}
-                className="text-indigo-600 hover:underline font-bold text-xs flex items-center space-x-1 flex-shrink-0"
+                className="text-indigo-600 hover:text-indigo-700 font-bold text-xs flex items-center space-x-1 flex-shrink-0"
               >
                 <span>Inspect Compact Code</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -405,69 +395,69 @@ export const HeroShowcase: React.FC = () => {
       <div className="relative z-10 space-y-6">
         <div className="text-center max-w-2xl mx-auto px-2">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 block mb-1">
-            How Keyhole Works
+            System Architecture
           </span>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-            End-to-End Cryptographic Security Pipeline
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Cryptographic Enforcement Pipeline
           </h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-5 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-2 hover:-translate-y-1">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-100">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-card transition-all duration-200 space-y-2 hover:-translate-y-0.5">
+            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold text-xs flex items-center justify-center border border-slate-200">
               01
             </div>
-            <h3 className="text-sm font-bold text-slate-900">Agent Tool Call</h3>
+            <h3 className="text-sm font-bold text-slate-900">Declared Tool Call</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              AI agent requests data with declared fields (e.g. sender, subject) via Keyhole REST endpoint.
+              The agent dispatches a query with declared field requirements (e.g., sender, subject) via the Keyhole REST endpoint.
             </p>
           </div>
 
-          <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-5 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-2 hover:-translate-y-1">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-100">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-card transition-all duration-200 space-y-2 hover:-translate-y-0.5">
+            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold text-xs flex items-center justify-center border border-slate-200">
               02
             </div>
             <h3 className="text-sm font-bold text-slate-900">Pre-Fetch Guard</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Gateway intercepts out-of-scope fields with HTTP 403 Forbidden before external API access.
+              The gateway intercepts out-of-scope fields before touching external APIs, returning HTTP 403 Forbidden on policy breach.
             </p>
           </div>
 
-          <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-5 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-2 hover:-translate-y-1">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-100">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-card transition-all duration-200 space-y-2 hover:-translate-y-0.5">
+            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold text-xs flex items-center justify-center border border-slate-200">
               03
             </div>
-            <h3 className="text-sm font-bold text-slate-900">Midnight ZK Prover</h3>
+            <h3 className="text-sm font-bold text-slate-900">Compact ZK Prover</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Compact circuit generates a zero-knowledge proof that returned fields $\subseteq$ allowed policy.
+              A Midnight circuit verifies in zero-knowledge that the response fields are a subset of declared policy permissions.
             </p>
           </div>
 
-          <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-xl p-5 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-2 hover:-translate-y-1">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-100">
+          <div className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-card transition-all duration-200 space-y-2 hover:-translate-y-0.5">
+            <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold text-xs flex items-center justify-center border border-slate-200">
               04
             </div>
-            <h3 className="text-sm font-bold text-slate-900">Auditable Delivery</h3>
+            <h3 className="text-sm font-bold text-slate-900">Verified Delivery</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Filtered records delivered to LLM with on-chain proof anchor. 0 bytes confidential data leaked.
+              Sanitized records are delivered to the LLM alongside a verifiable proof transaction ID anchored to the Midnight ledger.
             </p>
           </div>
         </div>
       </div>
 
-      {/* 4. Live Attack vs Defend Sandbox */}
-      <div className="relative z-10 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-card hover:shadow-card-hover space-y-6 transition-all duration-300">
+      {/* 4. Live Threat Simulation Sandbox */}
+      <div className="relative z-10 bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-card space-y-6 transition-all">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-rose-600 block mb-1">
-              Multi-Service Threat Simulation Sandbox
+              Adversarial Threat Simulation
             </span>
-            <h2 className="text-lg sm:text-2xl font-bold text-slate-900 leading-tight">
-              Real Attack Scenarios Across Enterprise SaaS
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              Enterprise Attack Mitigation Scenarios
             </h2>
           </div>
 
-          <div className="flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200 text-[11px] sm:text-xs font-semibold gap-1">
+          <div className="flex flex-wrap rounded-xl bg-slate-100/90 p-1 border border-slate-200/80 text-[11px] sm:text-xs font-semibold gap-1">
             {(['injection', 'm365_leak', 'slack_dm', 'db_credit_card', 'compliant'] as const).map((key) => (
               <button
                 key={key}
@@ -481,7 +471,7 @@ export const HeroShowcase: React.FC = () => {
                 {key === 'injection' ? 'Gmail Injection' :
                  key === 'm365_leak' ? 'M365 Exfiltration' :
                  key === 'slack_dm' ? 'Slack DMs' :
-                 key === 'db_credit_card' ? 'SQL DB Dump' : 'Compliant'}
+                 key === 'db_credit_card' ? 'SQL DB Dump' : 'Compliant Query'}
               </button>
             ))}
           </div>
@@ -489,31 +479,31 @@ export const HeroShowcase: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Simulated Adversarial Prompt:</span>
-            <div className="p-3 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 break-words leading-relaxed">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Adversarial Test Prompt:</span>
+            <div className="p-3 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 break-words leading-relaxed shadow-2xs">
               "{scenarios[activeAttackScenario].prompt}"
             </div>
             <div className="pt-2">
-              <span className="text-[10px] sm:text-[11px] font-bold text-rose-600 uppercase block mb-1">Without Keyhole (Raw OAuth / Direct API):</span>
-              <p className="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-lg border border-rose-200 leading-relaxed">
+              <span className="text-[10px] sm:text-[11px] font-bold text-rose-600 uppercase block mb-1">Direct API Call (Without Keyhole):</span>
+              <p className="text-xs text-rose-800 bg-rose-50/80 p-2.5 rounded-lg border border-rose-200 leading-relaxed font-mono">
                 {scenarios[activeAttackScenario].traditionalResult}
               </p>
             </div>
           </div>
 
-          <div className="p-4 sm:p-5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3 flex flex-col justify-between">
+          <div className="p-4 sm:p-5 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-3 flex flex-col justify-between">
             <div>
               <span className="text-[10px] sm:text-[11px] font-bold text-emerald-800 uppercase tracking-wider block mb-2">
-                With Keyhole Zero-Knowledge Perimeter + Midnight:
+                With Keyhole Perimeter + Midnight Verification:
               </span>
-              <p className="text-xs text-emerald-900 bg-white p-3 rounded-lg border border-emerald-200 font-medium leading-relaxed">
+              <p className="text-xs text-emerald-950 bg-white p-3 rounded-lg border border-emerald-200 font-mono leading-relaxed shadow-2xs">
                 {scenarios[activeAttackScenario].keyholeResult}
               </p>
             </div>
 
             <button
               onClick={() => navigate('/studio')}
-              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center space-x-2 hover:-translate-y-0.5 mt-4 min-h-[44px]"
+              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-2xs transition flex items-center justify-center space-x-2 mt-4 min-h-[40px]"
             >
               <span>Test Live in Agent Studio</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -522,19 +512,18 @@ export const HeroShowcase: React.FC = () => {
         </div>
       </div>
 
-
-      {/* 6. Universal 1-Line Drop-in Agent SDK Section */}
-      <div className="relative z-10 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl text-slate-100 space-y-6 overflow-hidden">
+      {/* 6. Universal Agent SDK Section */}
+      <div className="relative z-10 bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-card text-slate-100 space-y-6 overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 block mb-1">
-              Universal Agent SDK &bull; 1-Line Drop-in
+              Universal Agent SDK
             </span>
-            <h2 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Secure Any Autonomous Agent in 60 Seconds
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              One-Line Perimeter Wrapper for Autonomous Agents
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
-              Wrap LangChain, CrewAI, AutoGen, or OpenAI tools with a single line. Keyhole automatically enforces least-privilege boundaries and Midnight ZK proofs.
+              Wrap LangChain, CrewAI, AutoGen, or OpenAI function calls. All policy enforcement and zero-knowledge proofs happen automatically at the gateway.
             </p>
           </div>
 
@@ -555,7 +544,7 @@ export const HeroShowcase: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 font-mono text-xs overflow-x-auto shadow-inner">
+        <div className="relative bg-slate-950 border border-slate-800 rounded-xl p-4 sm:p-5 font-mono text-xs overflow-x-auto shadow-inner">
           <div className="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3 text-[11px] text-slate-400">
             <span>{heroSdkTab === 'python' ? 'python · agent_shield.py' : heroSdkTab === 'typescript' ? 'typescript · agent.ts' : 'shell · terminal'}</span>
             <button
@@ -572,7 +561,7 @@ export const HeroShowcase: React.FC = () => {
               className="flex items-center space-x-1.5 text-xs text-indigo-400 hover:text-white transition font-sans"
             >
               {copiedHeroSdk ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedHeroSdk ? 'Copied!' : 'Copy Snippet'}</span>
+              <span>{copiedHeroSdk ? 'Copied' : 'Copy'}</span>
             </button>
           </div>
 
@@ -581,22 +570,21 @@ export const HeroShowcase: React.FC = () => {
 from keyhole import KeyholeShield
 from crewai import Agent
 
-# 1. Universal 1-Line Drop-in: Auto-shields ALL enterprise tools
-# Policy allowlists are managed centrally in the Keyhole Console (0 agent code edits!)
+# 1. Initialize client with Keyhole Gateway
 shield = KeyholeShield(
     gateway_url="${effectiveGatewayUrl}",
     api_key="kh_live_9f8a2b3c4d5e6f7a8b9c0d1e2f3a4b5"
 )
 
-# 2. Bind auto-routing shielded tools to any autonomous agent
+# 2. Attach scoped tools to autonomous agent
 agent = Agent(
-    role="Autonomous Enterprise Assistant",
-    goal="Audit invoices, triage GitHub PRs, and monitor Slack with 0 data leakage",
+    role="Finance Audit Agent",
+    goal="Extract invoice metadata while shielding bodies and credentials",
     tools=shield.get_tools(["gmail", "m365", "slack", "github", "postgres"]),
     verbose=True
 )
 
-# 3. Agent executes with sub-second Midnight ZK proofs anchored automatically!
+# 3. Execute with verifiable Midnight ZK proof
 result = agent.execute("Scan recent vendor invoices.")
 print("Verified Data:", result.data)
 print("Midnight ZK Proof Tx:", result.proof.midnight_tx_id)`
@@ -606,22 +594,22 @@ import OpenAI from 'openai';
 
 const openai = new OpenAI();
 
-// 1. Universal 1-Line Drop-in for all enterprise tools
+// 1. Initialize Keyhole Shield client
 const shield = new KeyholeShield({
   gatewayUrl: '${effectiveGatewayUrl}',
   apiKey: process.env.KEYHOLE_API_KEY
 });
 
-// 2. Automatically load all active enterprise policies into OpenAI / LangChain tools
-const tools = await shield.getTools(); // Auto-discovers Gmail, M365, Slack, GitHub, Postgres
+// 2. Discover active scoped tools from Keyhole Gateway
+const tools = await shield.getTools();
 
-// 3. AI Agent execution returns cryptographically proven records with 0 leakage
+// 3. Dispatch agent call with field-level boundary enforcement
 const response = await openai.chat.completions.create({
   model: 'gpt-4o',
   messages: [{ role: 'user', content: 'Scan recent vendor invoices' }],
   tools
 });`
-: `# Direct Keyhole Zero-Trust Gateway API Execution
+: `# Keyhole Zero-Trust Gateway Direct Query
 curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer kh_live_9f8a2b3c4d5e6f7a8b9c0d1e2f3a4b5" \\
@@ -632,51 +620,51 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
           </pre>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
           <div className="flex items-center space-x-2 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Cryptographic proof generation &bull; Single-digit-millisecond median latency</span>
+            <span>Cryptographic proof generation &bull; Low median proving latency</span>
           </div>
           <button
             onClick={() => navigate('/docs')}
-            className="text-xs font-bold text-indigo-400 hover:text-white transition flex items-center space-x-1"
+            className="text-xs font-semibold text-indigo-400 hover:text-white transition flex items-center space-x-1"
           >
-            <span>Explore Full SDK Reference & Architecture</span>
+            <span>Read SDK Documentation</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* 7. 9 Enterprise Connectors Ecosystem Showcase */}
+      {/* 7. Enterprise Connectors Ecosystem */}
       <div className="relative z-10 space-y-6">
         <div className="text-center max-w-2xl mx-auto px-2">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 block mb-1">
-            Enterprise Breadth
+            Supported Connectors
           </span>
-          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            9 Pre-Built Enterprise Connectors
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Field-Level Policy Enforcement Across 9 Connectors
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Zero-knowledge field-level protection out-of-the-box for all your critical data systems.
+            Native integrations intercepting sensitive attributes before delivering sanitized records to the agent.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
-            { name: 'Google Gmail', desc: 'Permits sender, subject, date. Strips message bodies, credentials, and attachments.', tag: 'OAuth 2.0' },
-            { name: 'Google Calendar', desc: 'Permits meeting title, start/end time. Masks private agendas and notes.', tag: 'OAuth 2.0' },
-            { name: 'Microsoft 365 (Graph)', desc: 'Enterprise Outlook & Teams perimeter with automated Azure Graph redaction.', tag: 'Nango / MS Graph' },
-            { name: 'Slack Enterprise Grid', desc: 'Permits public channel metadata while locking private threads & DMs.', tag: 'Bot Token' },
-            { name: 'GitHub Enterprise', desc: 'Permits PR/Issue status while shielding proprietary source code & .env keys.', tag: 'App / PAT' },
-            { name: 'PostgreSQL SQL Proxy', desc: 'Column-level allowlist filtering for credit cards, salaries, and PII.', tag: 'SQL Interceptor' },
-            { name: 'Salesforce CRM', desc: 'Permits company and lead status while redacting contract terms & revenue.', tag: 'OAuth 2.0' },
-            { name: 'Notion & Wikis', desc: 'Permits page titles and authors while keeping confidential wiki text private.', tag: 'Internal Integration' },
-            { name: 'Custom REST / OpenAPI', desc: 'Generic webhook & microservice gateway with session token stripping.', tag: 'Bearer / HMAC' }
+            { name: 'Google Gmail', desc: 'Allows sender, subject, and date. Message bodies, credentials, and attachments are shielded server-side.', tag: 'OAuth 2.0' },
+            { name: 'Google Calendar', desc: 'Allows meeting title, start/end time, and attendees. Masks private agendas and document links.', tag: 'OAuth 2.0' },
+            { name: 'Microsoft 365 (Graph)', desc: 'Enterprise Outlook and Graph perimeter with automated Azure token and body text redaction.', tag: 'Nango / MS Graph' },
+            { name: 'Slack Enterprise Grid', desc: 'Permits public channel metadata while locking private threads, DM history, and member secrets.', tag: 'Bot Token' },
+            { name: 'GitHub Enterprise', desc: 'Permits issue and PR metadata while shielding proprietary source files and repository environment secrets.', tag: 'App / PAT' },
+            { name: 'PostgreSQL SQL Proxy', desc: 'Enforces column-level allowlists, stripping card numbers, salary fields, and employee PII.', tag: 'SQL Interceptor' },
+            { name: 'Salesforce CRM', desc: 'Allows company name and lead status while redacting contract terms, tax IDs, and confidential pipeline revenue.', tag: 'OAuth 2.0' },
+            { name: 'Notion & Wikis', desc: 'Allows page titles and last-edited metadata while keeping confidential wiki bodies private.', tag: 'Internal Integration' },
+            { name: 'Custom REST / OpenAPI', desc: 'Generic webhook and microservice gateway with session token and header stripping.', tag: 'Bearer / HMAC' }
           ].map((conn, idx) => (
-            <div key={idx} className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-5 shadow-card hover:shadow-card-hover transition-all duration-200 space-y-2.5 hover:-translate-y-1">
+            <div key={idx} className="bg-white border border-slate-200/90 rounded-xl p-5 shadow-card transition-all duration-200 space-y-2 hover:-translate-y-0.5">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-slate-900 text-sm">{conn.name}</h3>
-                <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                   {conn.tag}
                 </span>
               </div>
@@ -688,39 +676,39 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
         </div>
       </div>
 
-      {/* 8. Enterprise Architecture & FAQ Accordion */}
-      <div className="relative z-10 bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-card space-y-6">
+      {/* 8. Frequently Asked Questions */}
+      <div className="relative z-10 bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-card space-y-6">
         <div className="text-center max-w-2xl mx-auto px-2">
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 block mb-1">
-            Enterprise Security FAQ
+            Technical FAQ
           </span>
-          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Frequently Asked Questions
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Architecture &amp; Verification FAQ
           </h2>
         </div>
 
         <div className="space-y-3 max-w-3xl mx-auto">
           {[
             {
-              q: "How does Keyhole guarantee the gateway isn't fabricating data?",
-              a: "Keyhole implements Two-Witness Cryptographic Upstream Binding in the Midnight Compact circuit. The SHA-256 hash of the authentic upstream TLS API response is bound as a private witness. The circuit mathematically verifies that delivered records are a direct masked subset of the real response."
+              q: "How does Keyhole guarantee data authenticity without leaking content?",
+              a: "Keyhole uses cryptographic upstream binding in the Midnight Compact circuit. The SHA-256 hash of the authentic upstream TLS response is supplied as a private witness. The circuit mathematically verifies that returned records are a strict masked subset of the real response."
             },
             {
-              q: "Does Keyhole add latency to autonomous agent execution?",
-              a: "Minimal. Keyhole's ZK prover circuit runs with a median latency of ~7ms and a mean of ~10ms in benchmarks — well under a round-trip to any upstream API. It does not bottleneck multi-agent reasoning chains or real-time LLM streaming."
+              q: "Does zero-knowledge proof generation add noticeable latency?",
+              a: "Keyhole's ZK prover circuits execute with a median latency under 15ms. Because proof computation runs in parallel with LLM tool resolution, it introduces negligible overhead to autonomous agent loops."
             },
             {
               q: "How does the Active Canary Honeypot quarantine rogue agents?",
-              a: "Keyhole injects cryptographic honeytokens into API parameters. If a prompt injection attempt attempts to exfiltrate unpermitted fields, the Canary Trap immediately issues an HTTP 423 session lock, quarantining the agent before data is accessed."
+              a: "Keyhole embeds cryptographic honeypot variables in API schemas. If prompt injection induces an agent to request unpermitted synthetic fields, the Canary Trap immediately locks the session (HTTP 423) and logs an immutable audit event."
             },
             {
-              q: "Is confidential corporate data recorded on the blockchain?",
-              a: "Zero bytes of confidential data are ever recorded on-chain. Midnight's Zero-Knowledge architecture stores only state commitment roots and compliance booleans, providing cryptographic non-disclosure."
+              q: "Is confidential corporate data ever committed to the blockchain?",
+              a: "Zero bytes of confidential data are stored on-chain. Midnight's zero-knowledge architecture records only cryptographic commitments, verification bitmasks, and compliance booleans."
             }
           ].map((item, index) => {
             const isOpen = openFaq === index;
             return (
-              <div key={index} className="border border-slate-200 rounded-2xl overflow-hidden transition">
+              <div key={index} className="border border-slate-200 rounded-xl overflow-hidden transition">
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : index)}
                   className="w-full p-4 sm:p-5 text-left font-bold text-slate-800 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition"
@@ -741,27 +729,27 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
 
       {/* 5. Enterprise Impact Grid */}
       <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-        <div className="p-5 sm:p-6 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-card hover:shadow-card-hover transition-all duration-200 hover:-translate-y-1">
-          <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono mb-1">100%</div>
-          <h4 className="text-xs sm:text-sm font-bold text-slate-800 mb-1">Zero-Knowledge Masking</h4>
+        <div className="p-5 sm:p-6 rounded-xl bg-white border border-slate-200/90 shadow-card transition-all duration-200 hover:-translate-y-0.5 space-y-1">
+          <div className="text-2xl sm:text-3xl font-black text-slate-900 font-mono mb-1">0 Exposed Bytes</div>
+          <h4 className="text-xs sm:text-sm font-bold text-slate-800">Field-Level Data Exclusion</h4>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Unauthorized email bodies, attachments, DMs, secrets, and database credentials never reach the agent or blockchain.
+            Message bodies, attachments, DMs, database credentials, and raw tokens are excluded before data reaches LLM context.
           </p>
         </div>
 
-        <div className="p-5 sm:p-6 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-card hover:shadow-card-hover transition-all duration-200 hover:-translate-y-1">
-          <div className="text-2xl sm:text-3xl font-black text-indigo-600 font-mono mb-1">&lt; 12ms</div>
-          <h4 className="text-xs sm:text-sm font-bold text-slate-800 mb-1">Sub-Second ZK Proving</h4>
+        <div className="p-5 sm:p-6 rounded-xl bg-white border border-slate-200/90 shadow-card transition-all duration-200 hover:-translate-y-0.5 space-y-1">
+          <div className="text-2xl sm:text-3xl font-black text-indigo-600 font-mono mb-1">&lt; 15ms</div>
+          <h4 className="text-xs sm:text-sm font-bold text-slate-800">Prover Execution Latency</h4>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Ultra-fast Compact circuit compilation and ZKIR execution without slowing down autonomous agent reasoning.
+            Compact circuit evaluation and ZKIR execution execute rapidly without stalling autonomous multi-agent reasoning chains.
           </p>
         </div>
 
-        <div className="p-5 sm:p-6 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-card hover:shadow-card-hover transition-all duration-200 hover:-translate-y-1">
-          <div className="text-2xl sm:text-3xl font-black text-emerald-600 font-mono mb-1">SOC2 / HIPAA / GDPR</div>
-          <h4 className="text-xs sm:text-sm font-bold text-slate-800 mb-1">Auditor-Grade Compliance</h4>
+        <div className="p-5 sm:p-6 rounded-xl bg-white border border-slate-200/90 shadow-card transition-all duration-200 hover:-translate-y-0.5 space-y-1">
+          <div className="text-2xl sm:text-3xl font-black text-emerald-600 font-mono mb-1">Verifiable Audit</div>
+          <h4 className="text-xs sm:text-sm font-bold text-slate-800">Compliance Assurance</h4>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Cryptographic on-chain proofs satisfy enterprise privacy, data residency, and audit non-disclosure standards.
+            Immutable on-chain verification provides audit-grade evidence for SOC 2 Type II, HIPAA, and GDPR non-disclosure requirements.
           </p>
         </div>
       </div>

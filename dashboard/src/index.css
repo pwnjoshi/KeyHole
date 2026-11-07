@@ -20,17 +20,6 @@
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
-    /* Custom sleek precision default cursor */
-    cursor: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 3L11.5 20.5L14.2 13.8L21 11L4.5 3Z' fill='%230f172a' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='12' r='1.5' fill='%236366f1'/%3E%3C/svg%3E") 4 3, default;
-  }
-
-  button, a, select, [role="button"], .cursor-pointer, input[type="range"], input[type="submit"], input[type="button"], input[type="checkbox"] {
-    /* Custom electric indigo pointer cursor on hover */
-    cursor: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 3L11.5 20.5L14.2 13.8L21 11L4.5 3Z' fill='%234f46e5' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='12' r='2' fill='%23ffffff'/%3E%3C/svg%3E") 4 3, pointer !important;
-  }
-
-  input[type="text"], input[type="email"], input[type="password"], textarea {
-    cursor: text;
   }
 }
 
@@ -101,53 +90,17 @@ code, pre {
   animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
 }
 
-/* Electric Lightning Beam Border around Pill */
-@keyframes lightning-spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+/* Subtle enterprise shadow and border tokens */
+.shadow-subtle {
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
 }
 
-.lightning-pill-container {
-  position: relative;
-  display: inline-flex;
-  border-radius: 9999px;
-  padding: 1.5px;
-  overflow: hidden;
-  box-shadow: 0 2px 10px -2px rgba(99, 102, 241, 0.2);
+.shadow-card {
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
 }
 
-.lightning-beam {
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 280deg,
-    #6366f1 310deg,
-    #38bdf8 335deg,
-    #ffffff 345deg,
-    #c084fc 355deg,
-    transparent 360deg
-  );
-  animation: lightning-spin 2.5s linear infinite;
-  z-index: 0;
-}
-
-.lightning-pill-inner {
-  position: relative;
-  z-index: 1;
-  background: #ffffff;
-  border-radius: 9999px;
-  padding: 0.35rem 1rem;
-  display: flex;
-  align-items: center;
+.shadow-card-hover {
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
 }
 
 /* Subtle glow effect for keyhole metaphor */

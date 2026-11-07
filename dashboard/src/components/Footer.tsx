@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
             </span>
             <span>·</span>
             <span className="inline-flex items-center text-slate-600">
-              Built with <span className="text-rose-500 mx-1 animate-pulse">❤️</span> by <a href="https://github.com/pwnjoshi" target="_blank" rel="noreferrer" className="ml-1 font-semibold text-slate-800 hover:text-indigo-600 hover:underline">Pawan</a>
+              Engineered by <a href="https://github.com/pwnjoshi" target="_blank" rel="noreferrer" className="ml-1 font-semibold text-slate-800 hover:text-indigo-600 hover:underline">Pawan Joshi</a>
             </span>
           </div>
 

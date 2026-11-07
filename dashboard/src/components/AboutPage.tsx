@@ -277,14 +277,14 @@ export circuit verify_scope_membership(
             <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-200 overflow-x-auto">
               <pre>{`from keyhole import Keyhole
 
-# 1. Initialize with your company gateway
+# 1. Initialize client with API key
 kh = Keyhole(api_key="kh_live_sec_token")
 
-# 2. Query Gmail with Auto-Assigned Least Privilege
+# 2. Query Gmail with scoped allowlist
 emails = kh.gmail.fetch(query="invoices", auto_policy=True)
 
 # 3. Agent receives strictly [sender, subject, date]
-# Midnight ZK Proof generated automatically in background!`}</pre>
+# Midnight ZK proof generated automatically in background`}</pre>
             </div>
           </div>
 
@@ -293,7 +293,7 @@ emails = kh.gmail.fetch(query="invoices", auto_policy=True)
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  FOR CISOS &amp; BUSINESS
+                  FOR CISOS &amp; SECURITY TEAMS
                 </span>
                 <span className="text-xs font-bold text-slate-900">Zero-Trust Management Console</span>
               </div>
@@ -301,21 +301,21 @@ emails = kh.gmail.fetch(query="invoices", auto_policy=True)
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Business owners and security teams use the Web Console to verify that autonomous agents never access confidential emails or database columns.
+              Security administrators use the web console to audit agent queries, enforce field allowlists, and review cryptographic non-disclosure proofs.
             </p>
 
             <div className="space-y-2.5 text-xs text-slate-700">
               <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center space-x-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span><strong>Dynamic Intent Auto-Routing:</strong> Agents are auto-assigned matching least-privilege scopes based on query context.</span>
+                <span><strong>Dynamic Intent Auto-Routing:</strong> Assigns appropriate least-privilege policies based on semantic query intent.</span>
               </div>
               <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center space-x-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span><strong>Midnight Privacy Proofs:</strong> View mathematical verification that prompt injections were quarantined.</span>
+                <span><strong>Midnight Privacy Proofs:</strong> Verifies on-chain that prompt injection exfiltrations were blocked before data access.</span>
               </div>
               <div className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center space-x-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span><strong>1-Click Nango Integrations:</strong> Connect corporate Gmail, Slack, and Salesforce in seconds without GCP setup.</span>
+                <span><strong>Enterprise Integrations:</strong> Connect corporate Gmail, Microsoft 365, Slack, and Salesforce with managed tokens.</span>
               </div>
             </div>
           </div>
