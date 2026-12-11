@@ -122,28 +122,29 @@ export class GitHubConnector implements DataConnector {
           }
         });
 
-        if (issuesRes.ok) {
-          const issues: any[] = await issuesRes.json();
-          if (issues.length > 0) {
-            return issues.map((issue) => ({
-              id: `gh_issue_${issue.id}`,
-              repo_name: issue.repository?.full_name || `${this.username}/repository`,
-              issue_number: issue.number,
-              issue_title: issue.title,
-              author: issue.user?.login || this.username || 'developer',
-              state: issue.state,
-              labels: (issue.labels || []).map((l: any) => typeof l === 'string' ? l : l.name),
-              created_at: issue.created_at,
-              // Confidential properties to be masked by Keyhole Zero-Knowledge engine:
-              source_code: issue.body || '',
-              env_secrets: '',
-              private_keys: '',
-              diff_blobs: ''
-            }));
-          }
+        if (!issuesRes.ok) {
+          throw new Error(`GitHub issues API returned HTTP ${issuesRes.status}`);
+        }
+        const issues: any[] = await issuesRes.json();
+        if (issues.length > 0) {
+          return issues.map((issue) => ({
+            id: `gh_issue_${issue.id}`,
+            repo_name: issue.repository?.full_name || `${this.username}/repository`,
+            issue_number: issue.number,
+            issue_title: issue.title,
+            author: issue.user?.login || this.username || 'developer',
+            state: issue.state,
+            labels: (issue.labels || []).map((l: any) => typeof l === 'string' ? l : l.name),
+            created_at: issue.created_at,
+            // Confidential properties to be masked by Keyhole Zero-Knowledge engine:
+            source_code: issue.body || '',
+            env_secrets: '',
+            private_keys: '',
+            diff_blobs: ''
+          }));
         }
 
-        // Fallback to real user repos if no issues
+        // Query user repos if no issues
         const reposRes = await fetch(`https://api.github.com/user/repos?sort=updated&per_page=${max}`, {
           headers: {
             'Authorization': `Bearer ${this.token}`,
@@ -152,27 +153,28 @@ export class GitHubConnector implements DataConnector {
           }
         });
 
-        if (reposRes.ok) {
-          const repos: any[] = await reposRes.json();
-          if (repos.length > 0) {
-            return repos.map((repo, idx) => ({
-              id: `gh_repo_${repo.id}`,
-              repo_name: repo.full_name,
-              issue_number: idx + 1,
-              issue_title: `Repository: ${repo.description || repo.name}`,
-              author: repo.owner?.login || this.username || 'developer',
-              state: repo.private ? 'private' : 'public',
-              labels: [repo.language || 'Code', repo.visibility || 'public'],
-              created_at: repo.created_at,
-              source_code: `git clone ${repo.clone_url}`,
-              env_secrets: '',
-              private_keys: '',
-              diff_blobs: ''
-            }));
-          }
+        if (!reposRes.ok) {
+          throw new Error(`GitHub repos API returned HTTP ${reposRes.status}`);
         }
-      } catch (liveErr) {
-        console.warn('[GitHubConnector] Live fetch failed, falling back to sandbox records:', liveErr);
+        const repos: any[] = await reposRes.json();
+        return repos.map((repo, idx) => ({
+          id: `gh_repo_${repo.id}`,
+          repo_name: repo.full_name,
+          issue_number: idx + 1,
+          issue_title: `Repository: ${repo.description || repo.name}`,
+          author: repo.owner?.login || this.username || 'developer',
+          state: repo.private ? 'private' : 'public',
+          labels: [repo.language || 'Code', repo.visibility || 'public'],
+          created_at: repo.created_at,
+          source_code: `git clone ${repo.clone_url}`,
+          env_secrets: '',
+          private_keys: '',
+          diff_blobs: ''
+        }));
+      } catch (liveErr: any) {
+        const err: any = new Error(`Live GitHub API fetch failed: ${liveErr.message}`);
+        err.statusCode = 502;
+        throw err;
       }
     }
 

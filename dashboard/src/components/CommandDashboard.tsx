@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { buildAuthHeaders } from './authSession.ts';
 import {
   HugeShieldCheckIcon,
   HugeShieldAlertIcon,
@@ -47,7 +48,47 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
   const [showCertModal, setShowCertModal] = useState(false);
   const [showSdkModal, setShowSdkModal] = useState(false);
   const [showPolicyEditor, setShowPolicyEditor] = useState(false);
+  const [contractState, setContractState] = useState<any>(null);
+  const [adminBusy, setAdminBusy] = useState(false);
+  const [adminFeedback, setAdminFeedback] = useState<string | null>(null);
   const navigate = useNavigate();
+
+  const loadContractState = useCallback(() => {
+    fetch('/api/midnight/contract-state')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success) setContractState(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadContractState();
+  }, [loadContractState]);
+
+  const handleKillSwitch = async (enabled: boolean) => {
+    setAdminBusy(true);
+    setAdminFeedback(null);
+    try {
+      const headers = await buildAuthHeaders(false);
+      const endpoint = enabled ? '/api/midnight/admin/kill-switch' : '/api/midnight/admin/restore-kill-switch';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setAdminFeedback(`Kill switch set to ${String(enabled)} on-chain`);
+        loadContractState();
+      } else {
+        setAdminFeedback(data.error || `Failed (${res.status})`);
+      }
+    } catch (err: any) {
+      setAdminFeedback(err.message);
+    } finally {
+      setAdminBusy(false);
+    }
+  };
 
   const validEvents = events.filter(e => e.type !== 'INIT');
   const compliantCount = validEvents.filter(e => e.type === 'COMPLIANT').length;
@@ -58,13 +99,17 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
   return (
     <div className="space-y-8 py-2 animate-entrance">
       {/* 1. Welcome & Executive Security Posture Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="p-6 sm:p-8 rounded-2xl bg-slate-950 border border-slate-800 text-white shadow-terminal relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl z-10">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Welcome back, {currentUser?.name || 'Security Officer'}
+          <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[11px] font-mono text-indigo-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span>Causal Control Plane · Midnight Ledger v9</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            {currentUser?.name || 'Security Officer'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-            Keyhole is enforcing field-level perimeters across <strong>{policies.length} active agent policies</strong> with zero-knowledge proof verification on the Midnight network.
+            Enforcing field-level perimeters across <strong className="text-white">{policies.length} active agent policies</strong> with two-phase Midnight Compact verification.
           </p>
         </div>
 
@@ -72,23 +117,20 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
         <div className="flex flex-wrap items-center gap-2.5 z-10">
           <button
             onClick={() => setShowSdkModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition flex items-center space-x-2 backdrop-blur-xs border border-white/10"
+            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition flex items-center space-x-2 border border-slate-700"
           >
-            <Code className="w-3.5 h-3.5 text-indigo-300" />
+            <Code className="w-3.5 h-3.5 text-indigo-400" />
             <span>Agent SDK</span>
           </button>
 
           <button
             onClick={() => setShowCertModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition flex items-center space-x-2 hover:-translate-y-0.5"
+            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-2 hover:-translate-y-0.5"
           >
-            <Award className="w-3.5 h-3.5 text-yellow-300" />
-            <span>Export SOC 2 Report</span>
+            <Award className="w-3.5 h-3.5 text-indigo-200" />
+            <span>Export Audit Certificate</span>
           </button>
         </div>
-
-        {/* Background ambient lighting */}
-        <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
       </div>
 
       {/* 2. Top Metric Cards */}
@@ -137,6 +179,43 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
           <p className="text-[11px] text-slate-400">Verified via Midnight Compact</p>
         </div>
       </div>
+
+      {/* 2b. Live Midnight Ledger Status & Admin Governance */}
+      {contractState && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+          <div className="space-y-1 font-mono">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-indigo-400 font-bold uppercase">Midnight Contract:</span>
+              <span className="text-slate-200 break-all">{contractState.contractAddress || 'Not deployed'}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+              <span>Network: {contractState.network || contractState.networkId || 'undeployed'}</span>
+              <span>Block: {contractState.blockHeight ?? 'N/A'}</span>
+              <span>Epoch: {contractState.ledgerState?.current_epoch ?? '—'}</span>
+              <span className={contractState.ledgerState?.global_kill_switch ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'}>
+                Kill Switch: {contractState.ledgerState?.global_kill_switch ? 'TRIPPED' : 'INACTIVE'}
+              </span>
+            </div>
+            {adminFeedback && <div className="text-[11px] text-indigo-300">{adminFeedback}</div>}
+          </div>
+
+          {currentUser?.role === 'admin' && (
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => handleKillSwitch(!contractState.ledgerState?.global_kill_switch)}
+                disabled={adminBusy}
+                className={`px-3.5 py-2 rounded-xl font-bold text-xs transition ${
+                  contractState.ledgerState?.global_kill_switch
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-rose-600 hover:bg-rose-700 text-white'
+                } disabled:opacity-50`}
+              >
+                {contractState.ledgerState?.global_kill_switch ? 'Restore Kill Switch' : 'Trip Emergency Kill Switch'}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 3. Action Hub Navigation Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

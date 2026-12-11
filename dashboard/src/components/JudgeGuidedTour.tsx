@@ -57,9 +57,9 @@ export const JudgeGuidedTour: React.FC = () => {
       path: '/circuit',
       badge: 'Step 4 of 5',
       icon: <HugeCpuIcon size={18} className="text-indigo-600" />,
-      description: 'Inspect the formal Midnight Compact v0.34 smart contract, compiled ZKIR opcode constraints, and test the real-time Cryptographic Proof Verifier sandbox.',
+      description: 'Inspect the causal Midnight Compact smart contract (keyhole-enforcer.compact), live ledger state, and Selective-Disclosure Audit Verifier.',
       actionLabel: 'Explore ZK Circuits',
-      keyBenefit: 'Mathematically proves (response_mask & ~allowed_mask) == 0 in zero-knowledge.'
+      keyBenefit: 'Enforces Vector<32, Boolean> subset membership, Merkle policies, nullifiers, epoch budgets, and kill switch on-chain.'
     },
     {
       title: '5. Compliance & Ledger Analytics',

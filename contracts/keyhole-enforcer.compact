@@ -1,0 +1,357 @@
+pragma language_version >= 0.28.0;
+
+import CompactStandardLibrary;
+
+// ============================================================================
+// Keyhole v2 — Unified Multi-Circuit On-Chain Policy & Audit Enforcer
+// ============================================================================
+// Enforces 5 cryptographic capabilities atomically on Midnight Ledger v9:
+//   1. Merkle policy membership (HistoricMerkleTree<16, Bytes<32>>) +
+//      element-wise Vector<32, Boolean> field allowlist subset +
+//      record count, recency window, connector binding & mutation gate
+//   2. Replay-prevention nullifiers (used_nullifiers: Set<Bytes<32>>) +
+//      agent_secret <-> public_agent_id identity binding
+//   3. Epoch-scoped cumulative budget / rate-limit tracking (agent_epoch_spend)
+//   4. Emergency global kill switch, policy/agent revocation, & epoch rotation
+//   5. Two-phase ActionCommit binding + selective-disclosure audit verification
+//      (audit_commitments & disclosure_claims)
+// ============================================================================
+
+export struct PolicyLeaf {
+  policy_id: Bytes<32>,
+  connector_id_hash: Bytes<32>,
+  allowed_mask: Vector<32, Boolean>,
+  max_records: Uint<32>,
+  min_allowed_timestamp: Uint<64>,
+  budget_cap: Uint<64>,
+  allow_mutation: Boolean
+}
+
+export struct BudgetKey {
+  agent_id: Bytes<32>,
+  policy_id: Bytes<32>,
+  epoch: Uint<64>
+}
+
+export struct ActionRequestWitness {
+  agent_secret: Bytes<32>,
+  nonce: Bytes<32>,
+  requested_mask: Vector<32, Boolean>,
+  requested_records: Uint<32>,
+  oldest_record_timestamp: Uint<64>,
+  action_cost: Uint<64>,
+  is_mutation: Boolean,
+  action_params_hash: Bytes<32>
+}
+
+export struct ActionCommit {
+  policy_id: Bytes<32>,
+  leaf_hash: Bytes<32>,
+  requested_mask: Vector<32, Boolean>,
+  requested_records: Uint<32>,
+  is_mutation: Boolean,
+  action_params_hash: Bytes<32>,
+  nullifier: Bytes<32>
+}
+
+export struct AuditWitness {
+  raw_upstream_hash: Bytes<32>,
+  redacted_payload_hash: Bytes<32>,
+  delivered_mask: Vector<32, Boolean>,
+  delivered_records: Uint<32>,
+  actual_oldest_record_timestamp: Uint<64>,
+  requested_mask: Vector<32, Boolean>,
+  requested_records: Uint<32>,
+  is_mutation: Boolean,
+  action_params_hash: Bytes<32>,
+  compliance_tag: Bytes<32>,
+  auditor_salt: Bytes<32>
+}
+
+// ============================================================================
+// On-Chain Ledger State
+// ============================================================================
+
+export ledger admin_commitment: Bytes<32>;
+export ledger global_kill_switch: Boolean;
+export ledger current_epoch: Uint<64>;
+export ledger policy_tree: HistoricMerkleTree<16, Bytes<32>>;
+export ledger revoked_policies: Set<Bytes<32>>;
+export ledger revoked_agents: Set<Bytes<32>>;
+export ledger used_nullifiers: Set<Bytes<32>>;
+export ledger agent_epoch_spend: Map<Bytes<32>, Uint<64>>;
+export ledger pending_actions: Map<Bytes<32>, Bytes<32>>;     // nullifier -> ActionCommit hash
+export ledger audit_commitments: Map<Bytes<32>, Bytes<32>>;   // nullifier -> full AuditWitness hash
+export ledger disclosure_claims: Map<Bytes<32>, Bytes<32>>;   // nullifier -> public selective-disclosure hash
+export ledger verification_counter: Counter;
+export ledger blocked_or_revoked_counter: Counter;
+
+// ============================================================================
+// Private Witnesses
+// ============================================================================
+
+witness get_admin_secret(): Bytes<32>;
+witness get_policy_leaf(): PolicyLeaf;
+witness get_policy_merkle_path(): MerkleTreePath<16, Bytes<32>>;
+witness get_action_witness(): ActionRequestWitness;
+witness get_audit_witness(): AuditWitness;
+
+// ============================================================================
+// Constructor
+// ============================================================================
+
+constructor(init_admin_commitment: Bytes<32>) {
+  admin_commitment = disclose(init_admin_commitment);
+  global_kill_switch = false;
+  current_epoch = 1;
+}
+
+// ============================================================================
+// Circuit 1: Admin Policy Registration (Merkle Tree Insertion)
+// ============================================================================
+
+export circuit register_policy(leaf: PolicyLeaf): Bytes<32> {
+  assert(
+    persistentHash<Bytes<32>>(get_admin_secret()) == admin_commitment,
+    "Keyhole ZK Error: Unauthorized admin secret"
+  );
+  const leaf_hash = persistentHash<PolicyLeaf>(leaf);
+  policy_tree.insert(disclose(leaf_hash));
+  return disclose(leaf_hash);
+}
+
+// ============================================================================
+// Circuit 2: Pre-Execution Causal Authorization & Budget/Nullifier Consumption
+// ============================================================================
+
+export circuit authorize_and_consume_action(
+  public_policy_id: Bytes<32>,
+  public_agent_id: Bytes<32>,
+  public_nullifier: Bytes<32>,
+  public_action_cost: Uint<64>,
+  public_epoch: Uint<64>,
+  public_connector_id_hash: Bytes<32>
+): Bytes<32> {
+  // Capability 4: Global Kill Switch, Policy/Agent Revocation, & Epoch Check
+  assert(!global_kill_switch, "Keyhole ZK Error: Emergency kill switch active");
+  assert(!revoked_policies.member(disclose(public_policy_id)), "Keyhole ZK Error: Policy revoked");
+  assert(!revoked_agents.member(disclose(public_agent_id)), "Keyhole ZK Error: Agent revoked");
+  assert(disclose(public_epoch) == current_epoch, "Keyhole ZK Error: Stale epoch");
+
+  // Capability 1: Private Merkle Policy Membership & Connector Binding
+  const leaf = get_policy_leaf();
+  const path = get_policy_merkle_path();
+  assert(leaf.policy_id == public_policy_id, "Keyhole ZK Error: Policy ID mismatch");
+  assert(leaf.connector_id_hash == public_connector_id_hash, "Keyhole ZK Error: Connector ID mismatch");
+
+  const leaf_hash = persistentHash<PolicyLeaf>(leaf);
+  assert(path.leaf == leaf_hash, "Keyhole ZK Error: Merkle leaf mismatch");
+  assert(
+    policy_tree.checkRoot(disclose(merkleTreePathRoot<16, Bytes<32>>(path))),
+    "Keyhole ZK Error: Invalid policy Merkle proof"
+  );
+
+  // Agent Identity Binding, Exact Vector<32, Boolean> Subset, Count, Recency & Mutation
+  const req = get_action_witness();
+  assert(
+    persistentHash<Bytes<32>>(req.agent_secret) == public_agent_id,
+    "Keyhole ZK Error: Agent identity mismatch"
+  );
+
+  for (const i of 0..32) {
+    assert(
+      !(req.requested_mask[i] && !leaf.allowed_mask[i]),
+      "Keyhole ZK Error: Requested field outside policy allowlist"
+    );
+  }
+
+  assert(req.requested_records <= leaf.max_records, "Keyhole ZK Error: Record limit exceeded");
+  assert(
+    req.oldest_record_timestamp >= leaf.min_allowed_timestamp,
+    "Keyhole ZK Error: Requested recency bound violated"
+  );
+  assert(
+    !(req.is_mutation && !leaf.allow_mutation),
+    "Keyhole ZK Error: Mutation not permitted by policy"
+  );
+  assert(req.action_cost == public_action_cost, "Keyhole ZK Error: Cost witness mismatch");
+
+  // Capability 2: Replay-Prevention Nullifier
+  const derived_nullifier = persistentHash<Vector<3, Bytes<32>>>([
+    req.agent_secret,
+    public_policy_id,
+    req.nonce
+  ]);
+  assert(derived_nullifier == public_nullifier, "Keyhole ZK Error: Nullifier preimage mismatch");
+  assert(
+    !used_nullifiers.member(disclose(public_nullifier)),
+    "Keyhole ZK Error: Replay detected - nullifier already used"
+  );
+  used_nullifiers.insert(disclose(public_nullifier));
+
+  // Capability 3: Epoch-Scoped Cumulative Budget / Rate-Limit Tracking
+  const budget_key = persistentHash<BudgetKey>(BudgetKey {
+    agent_id: public_agent_id,
+    policy_id: public_policy_id,
+    epoch: public_epoch
+  });
+
+  if (agent_epoch_spend.member(disclose(budget_key))) {
+    const prev_spend = agent_epoch_spend.lookup(disclose(budget_key));
+    const new_spend_wide = prev_spend + req.action_cost;
+    assert(new_spend_wide <= leaf.budget_cap, "Keyhole ZK Error: Cumulative budget/rate limit exceeded");
+    agent_epoch_spend.insert(disclose(budget_key), disclose(new_spend_wide as Uint<64>));
+  } else {
+    assert(req.action_cost <= leaf.budget_cap, "Keyhole ZK Error: Cumulative budget/rate limit exceeded");
+    agent_epoch_spend.insert(disclose(budget_key), disclose(req.action_cost));
+  }
+
+  // Phase 2 -> Phase 4 Binding Commitment
+  const action_commit = persistentHash<ActionCommit>(ActionCommit {
+    policy_id: public_policy_id,
+    leaf_hash: leaf_hash,
+    requested_mask: req.requested_mask,
+    requested_records: req.requested_records,
+    is_mutation: req.is_mutation,
+    action_params_hash: req.action_params_hash,
+    nullifier: public_nullifier
+  });
+
+  pending_actions.insert(disclose(public_nullifier), disclose(action_commit));
+  verification_counter.increment(1);
+  return disclose(action_commit);
+}
+
+// ============================================================================
+// Circuit 3: Post-Execution Selective-Disclosure Audit Settlement (Phase 4)
+// ============================================================================
+
+export circuit record_selective_disclosure_audit(
+  public_nullifier: Bytes<32>,
+  public_disclosure_claim: Bytes<32>,
+  public_audit_commitment: Bytes<32>
+): [] {
+  assert(
+    pending_actions.member(disclose(public_nullifier)),
+    "Keyhole ZK Error: Missing pending action authorization for nullifier"
+  );
+  assert(
+    !audit_commitments.member(disclose(public_nullifier)),
+    "Keyhole ZK Error: Audit commitment already recorded for nullifier"
+  );
+  assert(
+    !disclosure_claims.member(disclose(public_nullifier)),
+    "Keyhole ZK Error: Disclosure claim already recorded for nullifier"
+  );
+
+  const leaf = get_policy_leaf();
+  const audit = get_audit_witness();
+
+  // Verify Phase 2 ActionCommit binding (prevents PolicyLeaf or request tampering)
+  const leaf_hash = persistentHash<PolicyLeaf>(leaf);
+  const expected_commit = persistentHash<ActionCommit>(ActionCommit {
+    policy_id: leaf.policy_id,
+    leaf_hash: leaf_hash,
+    requested_mask: audit.requested_mask,
+    requested_records: audit.requested_records,
+    is_mutation: audit.is_mutation,
+    action_params_hash: audit.action_params_hash,
+    nullifier: public_nullifier
+  });
+  assert(
+    pending_actions.lookup(disclose(public_nullifier)) == disclose(expected_commit),
+    "Keyhole ZK Error: Audit PolicyLeaf/request does not match Phase 2 authorization commitment"
+  );
+
+  // Delivered response & post-fetch recency verification
+  for (const i of 0..32) {
+    assert(
+      !(audit.delivered_mask[i] && !audit.requested_mask[i]),
+      "Keyhole ZK Error: Delivered field was not requested"
+    );
+    assert(
+      !(audit.delivered_mask[i] && !leaf.allowed_mask[i]),
+      "Keyhole ZK Error: Delivered field violates policy allowlist"
+    );
+  }
+  assert(
+    audit.delivered_records <= audit.requested_records,
+    "Keyhole ZK Error: Delivered records exceed request"
+  );
+  assert(
+    audit.delivered_records <= leaf.max_records,
+    "Keyhole ZK Error: Delivered records exceed policy"
+  );
+  assert(
+    audit.actual_oldest_record_timestamp >= leaf.min_allowed_timestamp,
+    "Keyhole ZK Error: Post-fetch record violates recency window"
+  );
+
+  // Dual verifiable commitments without leaking raw_upstream_hash or auditor_salt
+  const expected_claim = persistentHash<Vector<3, Bytes<32>>>([
+    public_nullifier,
+    audit.compliance_tag,
+    audit.redacted_payload_hash
+  ]);
+  assert(
+    expected_claim == public_disclosure_claim,
+    "Keyhole ZK Error: Disclosure claim mismatch"
+  );
+  assert(
+    persistentHash<AuditWitness>(audit) == public_audit_commitment,
+    "Keyhole ZK Error: Audit commitment mismatch"
+  );
+
+  audit_commitments.insert(disclose(public_nullifier), disclose(public_audit_commitment));
+  disclosure_claims.insert(disclose(public_nullifier), disclose(public_disclosure_claim));
+}
+
+// ============================================================================
+// Circuit 4: Emergency Kill Switch, Targeted Revocation, & Epoch Governance
+// ============================================================================
+
+export circuit trip_kill_switch(): [] {
+  assert(
+    persistentHash<Bytes<32>>(get_admin_secret()) == admin_commitment,
+    "Keyhole ZK Error: Unauthorized admin secret"
+  );
+  global_kill_switch = true;
+  blocked_or_revoked_counter.increment(1);
+}
+
+export circuit restore_kill_switch(): [] {
+  assert(
+    persistentHash<Bytes<32>>(get_admin_secret()) == admin_commitment,
+    "Keyhole ZK Error: Unauthorized admin secret"
+  );
+  global_kill_switch = false;
+}
+
+export circuit revoke_policy(policy_id: Bytes<32>): [] {
+  assert(
+    persistentHash<Bytes<32>>(get_admin_secret()) == admin_commitment,
+    "Keyhole ZK Error: Unauthorized admin secret"
+  );
+  revoked_policies.insert(disclose(policy_id));
+  blocked_or_revoked_counter.increment(1);
+}
+
+export circuit revoke_agent(agent_id: Bytes<32>): [] {
+  assert(
+    persistentHash<Bytes<32>>(get_admin_secret()) == admin_commitment,
+    "Keyhole ZK Error: Unauthorized admin secret"
+  );
+  revoked_agents.insert(disclose(agent_id));
+  blocked_or_revoked_counter.increment(1);
+}
+
+export circuit advance_epoch(): Uint<64> {
+  assert(
+    persistentHash<Bytes<32>>(get_admin_secret()) == admin_commitment,
+    "Keyhole ZK Error: Unauthorized admin secret"
+  );
+  const next_epoch_wide = current_epoch + 1;
+  assert(next_epoch_wide <= 18446744073709551615, "Keyhole ZK Error: Epoch overflow");
+  current_epoch = disclose(next_epoch_wide as Uint<64>);
+  return current_epoch;
+}

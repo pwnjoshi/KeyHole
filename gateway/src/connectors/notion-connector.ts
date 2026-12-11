@@ -116,31 +116,32 @@ export class NotionConnector implements DataConnector {
           body: JSON.stringify({ page_size: max })
         });
 
-        if (searchRes.ok) {
-          const searchData: any = await searchRes.json();
-          if (searchData.results && searchData.results.length > 0) {
-            return searchData.results.map((page: any) => {
-              const titleProp = page.properties?.title || page.properties?.Name;
-              const titleText = titleProp?.title?.[0]?.plain_text || 'Untitled Document';
-              return {
-                id: `notion_page_${page.id}`,
-                page_id: page.id,
-                page_title: titleText,
-                last_edited_by: page.last_edited_by?.id || 'Engineering Lead',
-                last_edited_time: page.last_edited_time,
-                url: page.url,
-                icon: page.icon?.emoji || '📄',
-                // Confidential properties to be masked by Keyhole Zero-Knowledge engine:
-                page_content: 'Raw Markdown content extracted from Notion block children...',
-                database_rows: '',
-                salary_tables: '',
-                hr_notes: ''
-              };
-            });
-          }
+        if (!searchRes.ok) {
+          throw new Error(`Notion search API returned HTTP ${searchRes.status}`);
         }
-      } catch (liveErr) {
-        console.warn('[NotionConnector] Live fetch failed, falling back to sandbox records:', liveErr);
+        const searchData: any = await searchRes.json();
+        return (searchData.results || []).map((page: any) => {
+          const titleProp = page.properties?.title || page.properties?.Name;
+          const titleText = titleProp?.title?.[0]?.plain_text || 'Untitled Document';
+          return {
+            id: `notion_page_${page.id}`,
+            page_id: page.id,
+            page_title: titleText,
+            last_edited_by: page.last_edited_by?.id || 'Engineering Lead',
+            last_edited_time: page.last_edited_time,
+            url: page.url,
+            icon: page.icon?.emoji || '📄',
+            // Confidential properties to be masked by Keyhole Zero-Knowledge engine:
+            page_content: 'Raw Markdown content extracted from Notion block children...',
+            database_rows: '',
+            salary_tables: '',
+            hr_notes: ''
+          };
+        });
+      } catch (liveErr: any) {
+        const err: any = new Error(`Live Notion API fetch failed: ${liveErr.message}`);
+        err.statusCode = 502;
+        throw err;
       }
     }
 

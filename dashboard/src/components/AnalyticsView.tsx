@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   HugeAnalyticsIcon,
   HugeShieldCheckIcon,
@@ -19,6 +19,16 @@ interface AnalyticsViewProps {
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ events, isLoading = false }) => {
   const [showCertModal, setShowCertModal] = useState(false);
   const [showSdkModal, setShowSdkModal] = useState(false);
+  const [contractState, setContractState] = useState<any>(null);
+
+  useEffect(() => {
+    fetch('/api/midnight/contract-state')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success) setContractState(data);
+      })
+      .catch(() => {});
+  }, []);
 
   const validEvents = events.filter(e => e.type !== 'INIT');
   const compliantCount = validEvents.filter(e => e.type === 'COMPLIANT').length;
@@ -121,49 +131,53 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ events, isLoading 
         </div>
       )}
 
-      {/* Real-time Midnight Prover Latency & Gas Benchmark Stat Bar */}
+      {/* Live Midnight Devnet & Contract State Bar */}
       <div className="p-6 rounded-2xl bg-slate-900 text-white shadow-xl border border-slate-800 space-y-4 animate-entrance animate-delay-2">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
           <div className="flex items-center space-x-2.5">
             <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
             <h2 className="text-xs sm:text-sm font-bold tracking-tight text-slate-100">
-              Midnight Compact v0.34 Real-Time Prover Benchmarks
+              Live Midnight Ledger &amp; Enforcer Telemetry
             </h2>
           </div>
           <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold self-start sm:self-auto">
-            Sub-Second SLA Guaranteed
+            {contractState?.circuitStatus || 'Querying Indexer'}
           </span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 font-mono text-xs">
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-1">
-            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Prover Latency</span>
-            <div className="text-base font-bold text-emerald-400">118 ms</div>
-            <p className="text-[10px] text-slate-400 font-sans">Off-chain witness proof</p>
+            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">On-Chain Proofs</span>
+            <div className="text-base font-bold text-emerald-400">{contractState?.ledgerState?.verification_counter ?? '—'}</div>
+            <p className="text-[10px] text-slate-400 font-sans">Settled verifications</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-1">
-            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">DUST Gas / Proof</span>
-            <div className="text-base font-bold text-indigo-400">0.0042 DUST</div>
-            <p className="text-[10px] text-slate-400 font-sans">$0.000084 USD equivalent</p>
+            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Block Height</span>
+            <div className="text-base font-bold text-indigo-400">{contractState?.blockHeight ?? '—'}</div>
+            <p className="text-[10px] text-slate-400 font-sans">Live Midnight Indexer</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-1">
-            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Memory Footprint</span>
-            <div className="text-base font-bold text-amber-300">&lt; 4.2 MB</div>
-            <p className="text-[10px] text-slate-400 font-sans">Wasm/ZKIR embedded core</p>
+            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Current Epoch</span>
+            <div className="text-base font-bold text-amber-300">{contractState?.ledgerState?.current_epoch ?? '—'}</div>
+            <p className="text-[10px] text-slate-400 font-sans">Budget isolation window</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-1">
-            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Throughput</span>
-            <div className="text-base font-bold text-sky-400">850 proofs/s</div>
-            <p className="text-[10px] text-slate-400 font-sans">Parallel agent pipelines</p>
+            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Kill Switch</span>
+            <div className={`text-base font-bold ${contractState?.ledgerState?.global_kill_switch ? 'text-rose-400' : 'text-emerald-400'}`}>
+              {contractState?.ledgerState?.global_kill_switch != null
+                ? contractState.ledgerState.global_kill_switch ? 'TRIPPED' : 'INACTIVE'
+                : '—'}
+            </div>
+            <p className="text-[10px] text-slate-400 font-sans">Admin circuit breaker</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700/80 space-y-1 col-span-2 sm:col-span-1">
-            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Ledger Verification</span>
-            <div className="text-base font-bold text-emerald-400">14 ms</div>
-            <p className="text-[10px] text-slate-400 font-sans">12 epoch confirmations</p>
+            <span className="text-[10px] text-slate-400 font-sans block uppercase font-bold">Blocked / Revoked</span>
+            <div className="text-base font-bold text-rose-400">{contractState?.ledgerState?.blocked_or_revoked_counter ?? '—'}</div>
+            <p className="text-[10px] text-slate-400 font-sans">On-chain counter</p>
           </div>
         </div>
       </div>
@@ -226,24 +240,24 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ events, isLoading 
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="font-bold text-slate-900 text-sm">Midnight Network Verification State</h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
-                Midnight Testnet Preview
+                {contractState?.network || contractState?.networkId || 'undeployed'}
               </span>
             </div>
 
             <div className="space-y-3 font-mono text-xs pt-3">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between gap-2">
                 <span className="text-slate-500 font-sans">Smart Contract:</span>
-                <span className="text-indigo-700 font-bold">scope-policy.compact</span>
+                <span className="text-indigo-700 font-bold truncate">{contractState?.contractAddress || 'keyhole-enforcer.compact'}</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between">
-                <span className="text-slate-500 font-sans">Circuit Runtime:</span>
-                <span className="text-slate-800 font-bold">Compact v0.34.0 (ZKIR)</span>
+                <span className="text-slate-500 font-sans">Proving Backend:</span>
+                <span className="text-slate-800 font-bold">Midnight Proof Server (Ledger 9)</span>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between">
                 <span className="text-slate-500 font-sans">State Commitments:</span>
-                <span className="text-slate-800 font-bold">SHA-256 Public Anchors</span>
+                <span className="text-slate-800 font-bold">persistentHash / Merkle Root</span>
               </div>
 
               <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex justify-between">

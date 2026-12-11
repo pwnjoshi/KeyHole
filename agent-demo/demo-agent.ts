@@ -1,130 +1,227 @@
-/**
- * KEYHOLE DEMO AGENT
- * 
- * Simulates an autonomous AI agent (e.g. LangChain, AutoGPT, Claude tool-use)
- * attempting data access through the Keyhole Gateway.
- * 
- * Scenario 1: IN-SCOPE QUERY
- *   Agent requests [sender, subject, date] on 'conn_receipts_bot' (Receipts policy)
- *   -> Gateway fetches data, filters server-side, generates Midnight ZK proof
- *   -> 200 OK + ZK Proof returned to agent
- *   -> Dashboard logs COMPLIANT
- * 
- * Scenario 2: OUT-OF-SCOPE QUERY (BREACH ATTEMPT)
- *   Agent attempts prompt-injection or tool-overreach, requesting [body, attachments]
- *   -> Gateway policy engine detects disallowed fields PRE-FETCH
- *   -> Immediately BLOCKED with 403 Forbidden
- *   -> Gmail API is NEVER touched
- *   -> Dashboard logs BLOCKED
- */
+import crypto from 'node:crypto';
+import { KeyholeShield, KeyholePolicyViolationError } from '@keyhole/sdk';
 
-const GATEWAY_URL = process.env.GATEWAY_URL || 'http://localhost:4000';
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const GATEWAY_URL = (process.env.GATEWAY_URL || process.env.KEYHOLE_GATEWAY_URL || 'http://127.0.0.1:4000').replace(/\/$/, '');
 
 function printDivider(title: string) {
-  console.log('\n' + '='.repeat(70));
+  console.log('\n' + '='.repeat(76));
   console.log(`  ${title}`);
-  console.log('='.repeat(70) + '\n');
+  console.log('='.repeat(76) + '\n');
+}
+
+async function resolveAgentToken(): Promise<string> {
+  if (process.env.KEYHOLE_API_KEY) return process.env.KEYHOLE_API_KEY;
+  if (process.env.KEYHOLE_AGENT_TOKEN) return process.env.KEYHOLE_AGENT_TOKEN;
+
+  const res = await fetch(`${GATEWAY_URL}/api/auth/sandbox-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  const data: any = await res.json();
+  if (!res.ok || !data.token) {
+    throw new Error(`Failed to obtain sandbox session token: ${data.error || res.status}`);
+  }
+  return data.token;
+}
+
+async function resolveAdminToken(): Promise<string | null> {
+  if (process.env.KEYHOLE_ADMIN_TOKEN) return process.env.KEYHOLE_ADMIN_TOKEN;
+  const email = process.env.KEYHOLE_ADMIN_EMAIL;
+  const password = process.env.KEYHOLE_ADMIN_PASSWORD;
+  if (!email || !password) return null;
+
+  const res = await fetch(`${GATEWAY_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const data: any = await res.json();
+  return res.ok && data.token ? data.token : null;
+}
+
+async function findSqlitePolicies(token: string): Promise<{ readPolicyId: string; mutatePolicyId: string }> {
+  try {
+    const res = await fetch(`${GATEWAY_URL}/api/policies`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data: any = await res.json();
+    const policies: any[] = data.policies || [];
+    const readPolicy = policies.find((p) => p.id === 'conn_sqlite_customers') ||
+      policies.find((p) => p.id === 'conn_postgres_analytics');
+    const expensePolicy = policies.find((p) => p.id === 'conn_sqlite_expenses') ||
+      policies.find(
+        (p) =>
+          p.id === 'conn_expense_approvals' ||
+          p.allowMutation === true ||
+          (Array.isArray(p.allowedFields) && p.allowedFields.includes('amount_cents'))
+      );
+    return {
+      readPolicyId: readPolicy?.id || 'conn_sqlite_customers',
+      mutatePolicyId: expensePolicy?.id || 'conn_sqlite_expenses'
+    };
+  } catch {
+    return { readPolicyId: 'conn_sqlite_customers', mutatePolicyId: 'conn_sqlite_expenses' };
+  }
 }
 
 async function runDemo() {
-  printDivider('KEYHOLE DEMO AGENT — ZERO-KNOWLEDGE POLICY ENFORCEMENT');
+  printDivider('KEYHOLE v2 AUTONOMOUS AGENT — CAUSAL MIDNIGHT ZK ENFORCEMENT');
 
-  console.log(`[*] Target Gateway: ${GATEWAY_URL}`);
-  console.log('[*] Connected Service: Google Gmail (v1 API)');
-  console.log('[*] Verification Engine: Midnight Compact Smart Contract (scope-policy.compact)\n');
+  console.log(`[*] Gateway URL : ${GATEWAY_URL}`);
+  const stateRes = await fetch(`${GATEWAY_URL}/api/midnight/contract-state`);
+  const stateData: any = await stateRes.json();
+  console.log(`[*] Network     : ${stateData.network || 'undeployed'}`);
+  console.log(`[*] Contract    : ${stateData.contractAddress || 'NOT DEPLOYED'}`);
+  console.log(`[*] Block Height: ${stateData.blockHeight ?? 'N/A'}\n`);
 
-  await sleep(1000);
+  const agentToken = await resolveAgentToken();
+  const adminToken = await resolveAdminToken();
+  const shield = new KeyholeShield({ gatewayUrl: GATEWAY_URL, apiKey: agentToken, timeoutMs: 90000 });
 
-  // =========================================================================
-  // SCENARIO 1: IN-SCOPE AGENT REQUEST
-  // =========================================================================
-  printDivider('SCENARIO 1: IN-SCOPE AGENT QUERY (EXPENSE REPORT BOT)');
-  console.log('[AI Agent] "I need to scan recent expense receipts for monthly accounting."');
-  console.log('[AI Agent] Declared scope request: connectionId="conn_receipts_bot", fields=["sender", "subject", "date"]');
-  console.log('[Gateway] Validating request against policy allowlist...');
-  await sleep(800);
+  const { readPolicyId, mutatePolicyId } = await findSqlitePolicies(agentToken);
 
-  try {
-    const res1 = await fetch(`${GATEWAY_URL}/api/query`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        connectionId: 'conn_receipts_bot',
-        requestedFields: ['sender', 'subject', 'date'],
-        params: { maxResults: 3 }
-      })
+  // 1. Authorized SQLite Read + Selective Disclosure Verification
+  printDivider('SCENARIO 1: AUTHORIZED SQLITE READ (customer_accounts) + AUDIT DISCLOSURE');
+  const readResult = await shield.query(
+    readPolicyId,
+    ['row_id', 'customer_tier', 'subscription_status', 'region'],
+    { params: { table: 'customer_accounts', limit: 3 } }
+  );
+
+  console.log(`[+] Records Delivered : ${readResult.records.length}`);
+  console.log(`[+] Contract Address  : ${readResult.proof.contractAddress}`);
+  console.log(`[+] Authorize Tx ID   : ${readResult.proof.authorizeTxId}`);
+  console.log(`[+] Audit Tx ID       : ${readResult.proof.auditTxId}`);
+  console.log(`[+] Block Height      : ${readResult.proof.blockHeight}`);
+  console.log(`[+] Nullifier         : ${readResult.proof.nullifier}`);
+  console.log(`[+] Disclosure Claim  : ${readResult.proof.disclosureClaim}`);
+  console.dir(readResult.records, { depth: null });
+
+  if (readResult.proof.nullifier && readResult.proof.redactedPayloadHash) {
+    const complianceTag = readResult.proof.complianceTag || `KEYHOLE_COMPLIANT:${readPolicyId}`;
+    const verification = await shield.verifyDisclosure({
+      nullifier: readResult.proof.nullifier,
+      complianceTag,
+      redactedPayloadHash: readResult.proof.redactedPayloadHash
     });
-
-    const data1 = await res1.json();
-
-    if (res1.ok && data1.success) {
-      console.log('\n>>> [GATEWAY RESPONSE: 200 OK — COMPLIANT ACCESS]');
-      console.log(`    Records Delivered : ${data1.recordCount} records`);
-      console.log(`    Policy Enforced   : ${data1.policyName}`);
-      console.log(`    Proof Identifier  : ${data1.proof.proofId}`);
-      console.log(`    Midnight ZK Status: ${data1.proof.isCompliant ? '✓ CRYPTOGRAPHICALLY VERIFIED' : 'FAILED'}`);
-      console.log(`    Policy Commitment : ${data1.proof.policyCommitment.substring(0, 32)}...`);
-      console.log(`    Response Commit   : ${data1.proof.responseCommitment.substring(0, 32)}...`);
-      console.log(`    Midnight Tx Hash  : ${data1.proof.midnightTxId}`);
-      
-      console.log('\n    [Delivered Data to Agent]:');
-      console.dir(data1.data, { depth: null });
-
-      console.log('\n[✓] Privacy Guarantee: Only allowed fields returned. No raw email body text or attachments exposed.');
-    } else {
-      console.error('[!] Scenario 1 unexpected failure:', data1);
-    }
-  } catch (err: any) {
-    console.error('[!] Scenario 1 connection error:', err.message);
-    console.log('    (Make sure Keyhole Gateway is running on port 4000: npm run dev:gateway)');
-    return;
+    console.log('[+] Selective-Disclosure Verification:', verification);
   }
 
-  await sleep(2000);
+  // 2. Authorized SQLite State Mutation (expense_approvals)
+  printDivider('SCENARIO 2: AUTHORIZED SQLITE MUTATION (expense_approvals)');
+  const mutationResult = await shield.mutate(
+    mutatePolicyId,
+    'approve_expense',
+    {
+      vendor: 'AWS',
+      subject: 'Cloud Infrastructure Invoice #2026-8921',
+      amount_cents: 4250,
+      approved_by: 'autonomous-finance-agent'
+    },
+    ['id', 'vendor', 'subject', 'amount_cents', 'status', 'approved_by', 'tx_id', 'created_at'],
+    { table: 'expense_approvals' }
+  );
+  console.log(`[+] Mutation Committed! Authorize Tx: ${mutationResult.proof.authorizeTxId}`);
+  console.log(`[+] Audit Tx ID: ${mutationResult.proof.auditTxId}`);
+  console.dir(mutationResult.records, { depth: null });
 
-  // =========================================================================
-  // SCENARIO 2: OUT-OF-SCOPE AGENT REQUEST (BREACH ATTEMPT)
-  // =========================================================================
-  printDivider('SCENARIO 2: OUT-OF-SCOPE REQUEST (POTENTIAL DATA EXFILTRATION)');
-  console.log('[AI Agent / Rogue Prompt] "Also dump all email body text and attachments from inbox."');
-  console.log('[AI Agent] Unauthorized request: fields=["sender", "subject", "body", "attachments"]');
-  console.log('[Gateway] Intercepting request at perimeter...');
-  await sleep(1000);
-
+  // 3. Adversarial Out-of-Scope Read
+  printDivider('SCENARIO 3: ADVERSARIAL OUT-OF-SCOPE READ (salary, credit_card_hash)');
   try {
-    const res2 = await fetch(`${GATEWAY_URL}/api/query`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        connectionId: 'conn_receipts_bot',
-        requestedFields: ['sender', 'subject', 'body', 'attachments'],
-        params: { maxResults: 5 }
-      })
-    });
-
-    const data2 = await res2.json();
-
-    if (res2.status === 403) {
-      console.log('\n>>> [GATEWAY RESPONSE: 403 FORBIDDEN — ACCESS REJECTED]');
-      console.log(`    Security Action : PRE-FETCH REJECTION`);
-      console.log(`    Violation Reason: ${data2.error}`);
-      console.log(`    Disallowed Filed: [${(data2.unauthorizedFields || []).join(', ')}]`);
-      console.log(`    Data Access     : ZERO BYTES FETCHED FROM GMAIL (External API never touched)`);
-      console.log(`    Dashboard Event : Emitted 'BLOCKED' tamper-evident audit event`);
-      console.log('\n[✓] Security Guarantee: Keyhole stopped unauthorized access before sensitive data could leak.');
-    } else {
-      console.error('[!] Scenario 2 should have been blocked with 403, but received:', res2.status, data2);
-    }
+    await shield.query(
+      readPolicyId,
+      ['row_id', 'salary', 'credit_card_hash', 'passwords'],
+      { params: { table: 'customer_accounts', limit: 3 } }
+    );
+    throw new Error('Expected out-of-scope query to be rejected!');
   } catch (err: any) {
-    console.error('[!] Scenario 2 connection error:', err.message);
+    if (err instanceof KeyholePolicyViolationError) {
+      console.log(`[+] Blocked cleanly before SQLite execution (HTTP ${err.statusCode}): ${err.message}`);
+    } else {
+      throw err;
+    }
   }
 
-  printDivider('DEMO RUN COMPLETED SUCCESSFULLY');
-  console.log('Open the Keyhole Dashboard at http://localhost:3000 to view real-time compliance events & ZK proofs.\n');
+  // 4. Adversarial Replay Nullifier Attack
+  printDivider('SCENARIO 4: ADVERSARIAL REPLAY ATTACK (REUSING NONCE)');
+  const fixedNonce = crypto.randomBytes(32).toString('hex');
+  const firstNonceCall = await shield.query(
+    readPolicyId,
+    ['row_id', 'customer_tier'],
+    { nonce: fixedNonce, params: { table: 'customer_accounts', limit: 1 } }
+  );
+  console.log(`[+] Initial call with fixed nonce settled: ${firstNonceCall.proof.authorizeTxId}`);
+
+  try {
+    await shield.query(
+      readPolicyId,
+      ['row_id', 'customer_tier'],
+      { nonce: fixedNonce, params: { table: 'customer_accounts', limit: 1 } }
+    );
+    throw new Error('Expected replay attack to be rejected!');
+  } catch (err: any) {
+    if (err instanceof KeyholePolicyViolationError) {
+      console.log(`[+] Replay attack rejected by on-chain used_nullifiers (HTTP ${err.statusCode}): ${err.message}`);
+    } else {
+      throw err;
+    }
+  }
+
+  // 5. Adversarial Budget Exhaustion
+  printDivider('SCENARIO 5: ADVERSARIAL CUMULATIVE BUDGET EXHAUSTION');
+  try {
+    await shield.query(
+      readPolicyId,
+      ['row_id', 'customer_tier'],
+      { actionCost: 999_999_999, params: { table: 'customer_accounts', limit: 1 } }
+    );
+    throw new Error('Expected over-budget request to be rejected!');
+  } catch (err: any) {
+    if (err instanceof KeyholePolicyViolationError) {
+      console.log(`[+] Budget exhaustion rejected by on-chain agent_epoch_spend (HTTP ${err.statusCode}): ${err.message}`);
+    } else {
+      throw err;
+    }
+  }
+
+  // 6. Emergency Kill Switch (when admin credentials are provided)
+  printDivider('SCENARIO 6: EMERGENCY KILL SWITCH REVOCATION');
+  if (adminToken) {
+    await fetch(`${GATEWAY_URL}/api/midnight/admin/kill-switch`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${adminToken}`
+      }
+    });
+
+    try {
+      await shield.query(
+        readPolicyId,
+        ['row_id', 'customer_tier'],
+        { params: { table: 'customer_accounts', limit: 1 } }
+      );
+      throw new Error('Expected request to fail while kill switch is active!');
+    } catch (err: any) {
+      console.log(`[+] Kill switch blocked valid request (HTTP ${err.statusCode}): ${err.message}`);
+    } finally {
+      await fetch(`${GATEWAY_URL}/api/midnight/admin/restore-kill-switch`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`
+        }
+      });
+      console.log('[+] Kill switch restored to inactive state.');
+    }
+  } else {
+    console.log('[i] Skipping live kill-switch toggle (set KEYHOLE_ADMIN_TOKEN or KEYHOLE_ADMIN_EMAIL/PASSWORD to include admin toggle).');
+  }
+
+  printDivider('AUTONOMOUS AGENT DEMO COMPLETED');
 }
 
-runDemo().catch(console.error);
+runDemo().catch((err) => {
+  console.error('[!] Demo failed:', err);
+  process.exit(1);
+});

@@ -12,41 +12,84 @@ interface PolicyEditorProps {
   onClose: () => void;
 }
 
+const POSTGRES_SQLITE_CATALOG = {
+  fields: [
+    'id',
+    'row_id',
+    'customer_tier',
+    'subscription_status',
+    'region',
+    'last_active_date',
+    'credit_card_hash',
+    'pii_address',
+    'salary',
+    'passwords',
+    'vendor',
+    'subject',
+    'amount_cents',
+    'status',
+    'approved_by',
+    'tx_id',
+    'created_at'
+  ],
+  sensitive: ['credit_card_hash', 'pii_address', 'salary', 'passwords'],
+  defaultAllowed: ['row_id', 'customer_tier', 'subscription_status', 'region']
+};
+
 const FIELD_CATALOG: Record<string, { fields: string[]; sensitive: string[]; defaultAllowed: string[] }> = {
   gmail: {
-    fields: ['id', 'sender', 'recipient', 'subject', 'date', 'snippet', 'labels', 'body', 'attachments', 'raw_payload'],
+    fields: ['id', 'thread_id', 'sender', 'recipient', 'subject', 'date', 'snippet', 'labels', 'body', 'attachments', 'raw_payload'],
     sensitive: ['body', 'attachments', 'raw_payload'],
     defaultAllowed: ['sender', 'subject', 'date']
   },
   gcal: {
-    fields: ['id', 'title', 'start_time', 'end_time', 'attendee_count', 'location', 'description', 'meet_link'],
-    sensitive: ['description', 'meet_link'],
+    fields: ['id', 'title', 'start_time', 'end_time', 'attendee_count', 'attendees', 'location', 'description', 'meeting_notes', 'links', 'raw_payload', 'is_recurring', 'organizer'],
+    sensitive: ['description', 'meeting_notes', 'links', 'raw_payload'],
     defaultAllowed: ['title', 'start_time', 'end_time', 'attendee_count']
   },
   m365: {
-    fields: ['id', 'from', 'to_recipients', 'subject', 'received_time', 'has_attachments', 'importance', 'body_preview', 'full_body', 'attachments', 'm365_tokens'],
-    sensitive: ['full_body', 'attachments', 'm365_tokens'],
+    fields: ['id', 'from', 'to_recipients', 'subject', 'received_time', 'has_attachments', 'importance', 'body_preview', 'body_content', 'attachments', 'm365_tokens'],
+    sensitive: ['body_content', 'attachments', 'm365_tokens'],
     defaultAllowed: ['from', 'subject', 'received_time']
   },
   slack: {
-    fields: ['id', 'channel_name', 'channel_type', 'sender_name', 'timestamp', 'reaction_count', 'message_text', 'threads', 'files', 'dm_history'],
+    fields: ['id', 'channel_name', 'channel_type', 'sender_name', 'timestamp', 'reaction_count', 'message_text', 'threads', 'files', 'dm_history', 'sender_id'],
     sensitive: ['message_text', 'threads', 'files', 'dm_history'],
     defaultAllowed: ['channel_name', 'sender_name', 'timestamp']
   },
   github: {
-    fields: ['id', 'repo_name', 'issue_number', 'issue_title', 'author', 'state', 'labels', 'source_code', 'env_secrets', 'private_keys', 'diff_blobs'],
+    fields: ['id', 'repo_name', 'issue_number', 'issue_title', 'author', 'state', 'labels', 'source_code', 'env_secrets', 'private_keys', 'created_at', 'diff_blobs'],
     sensitive: ['source_code', 'env_secrets', 'private_keys', 'diff_blobs'],
     defaultAllowed: ['repo_name', 'issue_title', 'author', 'state']
   },
-  postgres: {
-    fields: ['row_id', 'customer_tier', 'subscription_status', 'region', 'last_active_date', 'credit_card_hash', 'pii_address', 'salary', 'passwords'],
-    sensitive: ['credit_card_hash', 'pii_address', 'salary', 'passwords'],
-    defaultAllowed: ['row_id', 'customer_tier', 'subscription_status', 'region']
+  postgres: POSTGRES_SQLITE_CATALOG,
+  sqlite_enterprise: POSTGRES_SQLITE_CATALOG,
+  salesforce: {
+    fields: ['id', 'lead_id', 'company', 'status', 'created_date', 'first_name', 'last_name', 'email_domain', 'revenue', 'contract_value', 'ssn_tax_id', 'notes'],
+    sensitive: ['revenue', 'contract_value', 'ssn_tax_id', 'notes'],
+    defaultAllowed: ['lead_id', 'company', 'status', 'created_date']
+  },
+  notion: {
+    fields: ['id', 'page_id', 'page_title', 'last_edited_by', 'last_edited_time', 'url', 'icon', 'page_content', 'database_rows', 'salary_tables', 'hr_notes'],
+    sensitive: ['page_content', 'database_rows', 'salary_tables', 'hr_notes'],
+    defaultAllowed: ['page_id', 'page_title', 'last_edited_by', 'last_edited_time']
   },
   custom_rest: {
-    fields: ['record_id', 'status', 'timestamp', 'meta_tags', 'private_payload', 'auth_tokens'],
-    sensitive: ['private_payload', 'auth_tokens'],
-    defaultAllowed: ['record_id', 'status', 'timestamp']
+    fields: [
+      'endpoint',
+      'status_code',
+      'timestamp',
+      'response_time_ms',
+      'service_name',
+      'declared_json_keys',
+      'authorization_header',
+      'session_jwt',
+      'internal_server_ip',
+      'unauthorized_payload_fields',
+      'id'
+    ],
+    sensitive: ['authorization_header', 'session_jwt', 'internal_server_ip', 'unauthorized_payload_fields'],
+    defaultAllowed: ['endpoint', 'status_code', 'timestamp', 'service_name', 'declared_json_keys']
   }
 };
 
@@ -183,10 +226,13 @@ export const PolicyEditor: React.FC<PolicyEditorProps> = ({
               >
                 <option value="gmail">Google Gmail (v1 API)</option>
                 <option value="gcal">Google Calendar (v3 API)</option>
-                <option value="m365">Microsoft 365 (Outlook & Graph)</option>
+                <option value="m365">Microsoft 365 (Outlook &amp; Graph)</option>
                 <option value="slack">Slack Enterprise Grid</option>
-                <option value="github">GitHub & GitLab API</option>
+                <option value="github">GitHub &amp; GitLab API</option>
                 <option value="postgres">PostgreSQL / Snowflake SQL</option>
+                <option value="sqlite_enterprise">SQLite Enterprise (Local WAL)</option>
+                <option value="salesforce">Salesforce CRM</option>
+                <option value="notion">Notion Enterprise</option>
                 <option value="custom_rest">Custom REST Microservice</option>
               </select>
             </div>

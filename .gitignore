@@ -133,3 +133,16 @@ temp/
 .cache/
 .eslintcache
 .stylelintcache
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# ------------------------------------------------------------------------------
+# 10. Runtime Midnight Private State & Local SQLite Databases
+# ------------------------------------------------------------------------------
+.midnight-private-state/
+**/.midnight-private-state/
+gateway/data/
+*.db
+*.db-wal
+*.db-shm

@@ -19,8 +19,8 @@ export const DocumentationHub: React.FC = () => {
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
   const [sdkTab, setSdkTab] = useState<'python' | 'typescript' | 'curl'>('python');
 
-  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://keyhole.techsangi.com.np';
-  const effectiveGatewayUrl = currentOrigin.includes('localhost') ? 'http://localhost:4000' : currentOrigin;
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:4000';
+  const effectiveGatewayUrl = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1') ? 'http://127.0.0.1:4000' : currentOrigin;
 
   const handleCopy = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
@@ -48,7 +48,7 @@ export const DocumentationHub: React.FC = () => {
             <span className="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-mono text-[10px] font-bold uppercase tracking-wider border border-indigo-500/30">
               Official Keyhole Documentation
             </span>
-            <span className="text-[10px] font-mono text-slate-400">v1.4.0 · Midnight Compact 0.34</span>
+            <span className="text-[10px] font-mono text-slate-400">v2.0.0 · Compact &gt;= 0.28.0 / Ledger 9</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
             Keyhole Developer &amp; Architecture Guide
@@ -199,7 +199,7 @@ from crewai import Agent
 # 1. Initialize client with Keyhole Gateway
 shield = KeyholeShield(
     gateway_url="${effectiveGatewayUrl}",
-    api_key="kh_live_9f8a2b3c4d5e6f7a8b9c0d1e2f3a4b5"
+    api_key="kh_live_your_api_key"
 )
 
 # 2. Attach scoped tools to agent
@@ -238,7 +238,7 @@ const response = await openai.chat.completions.create({
 : `# Keyhole Zero-Trust Gateway Direct Query
 curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
   -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer kh_live_9f8a2b3c4d5e6f7a8b9c0d1e2f3a4b5" \\
+  -H "Authorization: Bearer kh_live_your_api_key" \\
   -d '{
     "connectionId": "auto",
     "prompt": "Scan recent vendor invoices and return sender, subject, and date."
@@ -262,47 +262,47 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
 
             <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
               <p>
-                Unlike client-side sanitizers that rely on prompt engineering, Keyhole enforces a <strong>cryptographic mathematical perimeter</strong> in 4 distinct stages:
+                Unlike client-side sanitizers that rely on prompt engineering, Keyhole v2 enforces a <strong>causal on-chain perimeter</strong> in 4 distinct phases:
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center space-x-2">
                     <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">1</span>
-                    <h4 className="font-bold text-slate-900 text-xs">Pre-Fetch Allowlist Guard</h4>
+                    <h4 className="font-bold text-slate-900 text-xs">Auth &amp; Field Canonicalization</h4>
                   </div>
                   <p className="text-xs text-slate-600">
-                    When an agent requests data, Keyhole validates declared fields against registered policy bitmasks. If forbidden fields or canary honeypots are detected, the request is terminated with <strong>HTTP 403 Forbidden</strong> before reaching any upstream API.
+                    Validates JWT / API keys and maps connector-scoped fields to <code className="text-indigo-600 font-bold">Vector&lt;32, Boolean&gt;</code>. Unknown fields or canary traps fail closed with <strong>HTTP 403 / 423</strong> before proof generation.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center space-x-2">
                     <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">2</span>
-                    <h4 className="font-bold text-slate-900 text-xs">Server-Side Field Masking</h4>
+                    <h4 className="font-bold text-slate-900 text-xs">Pre-Execution Midnight ZK Gate</h4>
                   </div>
                   <p className="text-xs text-slate-600">
-                    When upstream APIs respond with raw payloads containing tokens, credit cards, or email bodies, Keyhole strips all unpermitted keys server-side. 0 bytes of sensitive text enter the LLM context window.
+                    The gateway proves and settles <code className="text-indigo-600 font-bold">authorize_and_consume_action</code> on Midnight before any backend call, checking <code className="text-indigo-600 font-bold">!(requested_mask[i] &amp;&amp; !allowed_mask[i])</code>, Merkle policy membership, replay nullifiers, epoch budgets, and kill-switch state.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center space-x-2">
                     <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">3</span>
-                    <h4 className="font-bold text-slate-900 text-xs">Midnight Compact ZK Proof</h4>
+                    <h4 className="font-bold text-slate-900 text-xs">Guarded Upstream Execution</h4>
                   </div>
                   <p className="text-xs text-slate-600">
-                    The gateway executes the formal Compact circuit <code className="text-indigo-600 font-bold">verify_scope_membership</code>, computing witness commitments and verifying <code className="text-indigo-600 font-bold">(response_mask &amp; ~allowed_mask) == 0</code>.
+                    Only after Phase 2 finality, executes projected queries or <code className="text-indigo-600 font-bold">node:sqlite</code> WAL <code className="text-indigo-600 font-bold">BEGIN IMMEDIATE</code> transactions and strips unpermitted keys off-chain before computing upstream hashes.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center space-x-2">
                     <span className="w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">4</span>
-                    <h4 className="font-bold text-slate-900 text-xs">On-Chain State Commitment</h4>
+                    <h4 className="font-bold text-slate-900 text-xs">Selective-Disclosure Audit Settlement</h4>
                   </div>
                   <p className="text-xs text-slate-600">
-                    Proof hashes and policy commitments are anchored to the Midnight blockchain ledger for tamper-evident SOC 2, HIPAA, and GDPR auditability.
+                    Settles <code className="text-indigo-600 font-bold">record_selective_disclosure_audit</code> on Midnight linking <code className="text-indigo-600 font-bold">pending_actions</code> &amp; <code className="text-indigo-600 font-bold">disclosure_claims</code>, then commits SQLite (<code className="text-indigo-600 font-bold">COMMIT</code>) or rolls back (<code className="text-indigo-600 font-bold">ROLLBACK</code>) on failure.
                   </p>
                 </div>
               </div>
@@ -338,17 +338,32 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
                     <tr>
                       <td className="p-3 font-bold text-indigo-600">KeyholeShield(config)</td>
                       <td className="p-3 text-slate-500">gateway_url, api_key</td>
-                      <td className="p-3 font-sans text-slate-700">Initializes the gateway client session.</td>
+                      <td className="p-3 font-sans text-slate-700">Initializes the gateway client session (defaults to <code className="font-mono">http://127.0.0.1:4000</code>).</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-bold text-indigo-600">get_tools(connectors)</td>
-                      <td className="p-3 text-slate-500">["gmail", "slack", ...]</td>
-                      <td className="p-3 font-sans text-slate-700">Returns LangChain / CrewAI / OpenAI compatible tools with smart auto-routing.</td>
+                      <td className="p-3 font-bold text-indigo-600">getTools / get_tools</td>
+                      <td className="p-3 text-slate-500">connectors?: string[]</td>
+                      <td className="p-3 font-sans text-slate-700">Returns OpenAI / CrewAI / LangChain compatible shielded tool schemas.</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-bold text-indigo-600">execute(prompt, policy_id?)</td>
-                      <td className="p-3 text-slate-500">prompt, connection_id?</td>
-                      <td className="p-3 font-sans text-slate-700">Direct query execution with returned Midnight ZK proof metadata.</td>
+                      <td className="p-3 font-bold text-indigo-600">query(...)</td>
+                      <td className="p-3 text-slate-500">connectionId, requestedFields, options?</td>
+                      <td className="p-3 font-sans text-slate-700">Structured read via <code className="font-mono">POST /api/query</code> with Phase 2+4 Midnight proof settlement.</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-indigo-600">mutate(...)</td>
+                      <td className="p-3 text-slate-500">connectionId, operation, payload, requestedFields?</td>
+                      <td className="p-3 font-sans text-slate-700">Transactional state mutation via <code className="font-mono">POST /api/mutate</code> wrapped in Midnight causal settlement.</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-indigo-600">executeQuery / execute_query</td>
+                      <td className="p-3 text-slate-500">prompt, connectionId?, options?</td>
+                      <td className="p-3 font-sans text-slate-700">Dispatches natural-language or structured agent execution via <code className="font-mono">POST /api/agent/run</code>.</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-bold text-indigo-600">verifyDisclosure / verify_disclosure</td>
+                      <td className="p-3 text-slate-500">nullifier, complianceTag, redactedPayloadHash</td>
+                      <td className="p-3 font-sans text-slate-700">Verifies a Phase 4 selective-disclosure claim on-chain via <code className="font-mono">POST /api/audit/verify-disclosure</code>.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -364,13 +379,13 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
               </div>
               <div>
                 <h2 className="text-xl font-bold text-slate-900">4. Enterprise Connectors &amp; Nango Integration</h2>
-                <p className="text-xs text-slate-500">1-Click OAuth and Service Account configuration for 8 services</p>
+                <p className="text-xs text-slate-500">1-Click OAuth, Service Accounts, and local WAL SQLite for 9 connectors</p>
               </div>
             </div>
 
             <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
               <p>
-                Keyhole supports <strong>8 production enterprise connectors</strong> out of the box with 1-Click Managed OAuth (powered by Nango), Google Service Account Domain-Wide Delegation, or local Sandbox demo mode:
+                Keyhole supports <strong>9 enterprise connectors</strong> plus the built-in <code className="font-mono text-indigo-600">node:sqlite</code> WAL backend, with Managed OAuth (Nango), Google Service Account delegation, or explicit Sandbox mode:
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -426,14 +441,62 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
             </div>
           </section>
 
-          {/* Section 6: Frequently Asked Questions (FAQ) */}
+          {/* Section 6: Midnight ZK Contract */}
+          <section id="midnight" className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-card space-y-6">
+            <div className="flex items-center space-x-3 pb-4 border-b border-slate-100">
+              <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                <Cpu className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-slate-900">6. Midnight ZK Contract (<code className="font-mono text-base">keyhole-enforcer.compact</code>)</h2>
+                <p className="text-xs text-slate-500">Ledger 9 multi-circuit enforcement, Merkle policies, nullifiers, and budgets</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p>
+                Keyhole compiles a unified Compact contract (<code className="font-mono text-indigo-600">contracts/keyhole-enforcer.compact</code>) targeting Midnight Ledger 9 and <code className="font-mono text-indigo-600">midnight-proof-server</code>:
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>Per-Bit Subset Enforcement:</strong> Checks <code className="font-mono text-indigo-600">!(requested_mask[i] &amp;&amp; !allowed_mask[i])</code> over <code className="font-mono text-indigo-600">Vector&lt;32, Boolean&gt;</code> for every connector bit index <code className="font-mono">0..31</code>.</li>
+                <li><strong>Merkle Policy Membership:</strong> Verifies each <code className="font-mono text-indigo-600">PolicyLeaf</code> against the on-chain <code className="font-mono text-indigo-600">HistoricMerkleTree&lt;16, Bytes&lt;32&gt;&gt;</code> root (<code className="font-mono">policy_tree</code>).</li>
+                <li><strong>Replay &amp; Budget Guards:</strong> Consumes single-use <code className="font-mono text-indigo-600">used_nullifiers</code> and enforces epoch-scoped cumulative spend caps in <code className="font-mono text-indigo-600">agent_epoch_spend</code>.</li>
+                <li><strong>Admin Governance:</strong> Supports emergency <code className="font-mono text-indigo-600">global_kill_switch</code>, policy/agent revocation, and epoch advancement gated by <code className="font-mono text-indigo-600">admin_commitment</code>.</li>
+              </ul>
+            </div>
+          </section>
+
+          {/* Section 7: SOC 2 & Compliance */}
+          <section id="compliance" className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-card space-y-6">
+            <div className="flex items-center space-x-3 pb-4 border-b border-slate-100">
+              <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                <Award className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-slate-900">7. SOC 2 &amp; Selective-Disclosure Compliance</h2>
+                <p className="text-xs text-slate-500">Verifiable audit claims and non-disclosure compliance certificates</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p>
+                Every compliant query or mutation settles a Phase 4 <code className="font-mono text-indigo-600">record_selective_disclosure_audit</code> transaction linking the Phase 2 <code className="font-mono">pending_actions</code> commitment to public <code className="font-mono">disclosure_claims</code> without publishing raw payloads on-chain.
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li><strong>Independent Claim Verification:</strong> Auditors verify <code className="font-mono">(nullifier, complianceTag, redactedPayloadHash)</code> against the live Midnight Indexer via <code className="font-mono text-indigo-600">POST /api/audit/verify-disclosure</code>.</li>
+                <li><strong>Exportable Attestations:</strong> <code className="font-mono text-indigo-600">GET /api/compliance/certificate</code> aggregates policy Merkle roots and settled on-chain commitments for SOC 2 Type II, HIPAA § 164.312, GDPR Art. 25, and ISO/IEC 27001 reporting.</li>
+              </ul>
+            </div>
+          </section>
+
+          {/* Section 8: Frequently Asked Questions (FAQ) */}
           <section id="faq" className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-card space-y-6">
             <div className="flex items-center space-x-3 pb-4 border-b border-slate-100">
               <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
                 <HelpCircle className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-slate-900">6. Frequently Asked Questions (FAQ)</h2>
+                <h2 className="text-xl font-bold text-slate-900">8. Frequently Asked Questions (FAQ)</h2>
                 <p className="text-xs text-slate-500">Common developer and enterprise questions</p>
               </div>
             </div>

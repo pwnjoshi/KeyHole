@@ -1,5 +1,5 @@
--- Keyhole Zero-Knowledge Gateway - Supabase Database Schema
--- Run this SQL in your Supabase Project SQL Editor (https://supabase.com/dashboard/project/mkwhrortcfhjjeghmtww/sql)
+-- Keyhole Zero-Knowledge Gateway - Optional Supabase Database Schema
+-- Run this SQL in your Supabase Project SQL Editor when enabling optional dual persistence.
 
 -- 1. Users Table
 CREATE TABLE IF NOT EXISTS users (
@@ -53,11 +53,5 @@ CREATE POLICY "Allow all operations for service gateway on users" ON users FOR A
 CREATE POLICY "Allow all operations for service gateway on policies" ON policies FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow all operations for service gateway on audit_events" ON audit_events FOR ALL USING (true) WITH CHECK (true);
 
--- Seed Initial Default Admin User
-INSERT INTO users (id, email, password_hash, name, role)
-VALUES ('usr_admin_01', 'admin@keyhole.sec', 'midnight2026', 'Security Admin', 'admin')
-ON CONFLICT (email) DO NOTHING;
-
-INSERT INTO users (id, email, password_hash, name, role)
-VALUES ('usr_audit_02', 'auditor@midnight.network', 'midnight2026', 'Compliance Officer', 'security_auditor')
-ON CONFLICT (email) DO NOTHING;
+-- Users are bootstrapped via Gateway environment configuration (KEYHOLE_ADMIN_EMAIL / KEYHOLE_ADMIN_PASSWORD)
+-- or registered via POST /api/auth/register using scrypt password hashes.

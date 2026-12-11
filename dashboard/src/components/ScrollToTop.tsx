@@ -20,11 +20,11 @@ const ROUTE_SEO: Record<string, { title: string; description: string }> = {
   },
   '/circuit': {
     title: 'Midnight ZK Circuit Prover & ZKIR Explorer | Keyhole',
-    description: 'Interactive mathematical circuit compiler, bitmask violation calculator, and real Midnight Compact prover latency benchmarks (p50: ~7ms, mean: ~10ms).'
+    description: 'Live Midnight Compact >= 0.28.0 / Ledger 9 circuit explorer, Vector<32, Boolean> scope prover, and selective-disclosure verifier.'
   },
   '/integrations': {
-    title: 'Enterprise Connectors & 1-Click OAuth (8 Ready) | Keyhole',
-    description: 'Connect Google Workspace, Microsoft 365, Slack, GitHub, Postgres, Salesforce, Notion, and Custom REST Webhooks.'
+    title: 'Enterprise Connectors & Local SQLite Backend (9 Ready) | Keyhole',
+    description: 'Connect Google Workspace, Microsoft 365, Slack, GitHub, Postgres/SQLite, Salesforce, Notion, and Custom REST Webhooks.'
   },
   '/analytics': {
     title: 'Compliance Analytics & SOC 2 Cryptographic Ledger | Keyhole',

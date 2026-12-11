@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Lock, Mail, Key, ShieldCheck, ArrowRight } from 'lucide-react';
-import { HugeKeyholeIcon, HugeShieldIcon } from './HugeIcons.tsx';
+import { X, Mail, Key, ArrowRight, Sparkles } from 'lucide-react';
+import { HugeKeyholeIcon } from './HugeIcons.tsx';
 import { AuthUser } from '../types.ts';
 
 interface LoginModalProps {
@@ -9,8 +9,8 @@ interface LoginModalProps {
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess, onClose }) => {
-  const [email, setEmail] = useState('admin@keyhole.sec');
-  const [password, setPassword] = useState('midnight2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +33,37 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess, onClose 
         onClose();
       } else {
         setError(data.error || 'Failed to authenticate');
+      }
+    } catch (err: any) {
+      setError(`Network error: ${err.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSandboxSession = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/auth/sandbox-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.token) {
+        localStorage.setItem('keyhole-jwt', data.token);
+        onLoginSuccess(
+          data.user || {
+            id: 'sandbox_demo',
+            email: 'sandbox@keyhole.local',
+            name: 'Sandbox Evaluator',
+            role: 'sandbox_demo'
+          },
+          data.token
+        );
+        onClose();
+      } else {
+        setError(data.error || 'Sandbox session unavailable');
       }
     } catch (err: any) {
       setError(`Network error: ${err.message}`);
@@ -77,6 +108,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess, onClose 
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
+                placeholder="admin@enterprise.corp"
                 required
                 className="w-full pl-8 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
               />
@@ -91,15 +123,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess, onClose 
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
+                placeholder="Enter account password"
                 required
                 className="w-full pl-8 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
               />
             </div>
-          </div>
-
-          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 space-y-0.5 font-mono">
-            <span className="font-sans font-semibold text-slate-700 dark:text-slate-300 block">Demo Credentials:</span>
-            <div>admin@keyhole.sec / midnight2026</div>
           </div>
 
           <button
@@ -107,10 +135,22 @@ export const LoginModal: React.FC<LoginModalProps> = ({ onLoginSuccess, onClose 
             disabled={isLoading}
             className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-sm flex items-center justify-center space-x-1.5 transition disabled:opacity-50 mt-2"
           >
-            <span>{isLoading ? 'Authenticating...' : 'Sign In as Security Admin'}</span>
+            <span>{isLoading ? 'Authenticating...' : 'Sign In'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </form>
+
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={handleSandboxSession}
+            disabled={isLoading}
+            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center space-x-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <span>Start Scoped Sandbox Demo Session</span>
+          </button>
+        </div>
       </div>
     </div>
   );

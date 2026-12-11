@@ -29,8 +29,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   
   // Form fields
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('admin@keyhole.sec');
-  const [password, setPassword] = useState('midnight2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState<'admin' | 'security_auditor' | 'developer' | 'ciso'>('admin');
   
@@ -73,7 +73,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const getPasswordStrength = (pass: string) => {
     if (!pass) return { score: 0, label: 'None', color: 'bg-slate-200' };
     let score = 0;
-    if (pass.length >= 6) score += 1;
+    if (pass.length >= 8) score += 1;
     if (pass.length >= 10) score += 1;
     if (/[A-Z]/.test(pass)) score += 1;
     if (/[0-9]/.test(pass)) score += 1;
@@ -99,8 +99,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         setIsLoading(false);
         return;
       }
-      if (password.length < 6) {
-        setError('Password must be at least 6 characters long');
+      if (password.length < 8) {
+        setError('Password must be at least 8 characters long');
         setIsLoading(false);
         return;
       }
@@ -261,8 +261,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       setError('Please enter the 6-digit verification code');
       return;
     }
-    if (newPassword.length < 6) {
-      setError('New password must be at least 6 characters long');
+    if (newPassword.length < 8) {
+      setError('New password must be at least 8 characters long');
       return;
     }
     if (newPassword !== confirmNewPassword) {
@@ -549,7 +549,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   autoFocus
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="123456"
+                  placeholder="000000"
                   className="w-full text-center text-2xl tracking-[10px] font-mono py-3 px-4 rounded-xl bg-slate-50 border-2 border-indigo-500 text-slate-900 focus:outline-none focus:ring-4 focus:ring-indigo-100 font-bold"
                 />
               </div>
@@ -683,7 +683,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   autoFocus
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="123456"
+                  placeholder="000000"
                   className="w-full text-center text-xl tracking-[8px] font-mono py-2.5 px-3 rounded-xl bg-slate-50 border-2 border-indigo-500 text-slate-900 focus:outline-none font-bold"
                 />
               </div>
@@ -774,7 +774,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           </form>
         )}
 
-        {/* 1-Click Instant Demo Login for Judges & Evaluators (Always visible on login) */}
+        {/* Scoped Evaluator Sandbox Session (Zero password bypass) */}
         {authMode === 'login' && (
           <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
             <button
@@ -783,23 +783,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 setIsLoading(true);
                 setError(null);
                 try {
-                  const res = await fetch('/api/auth/login', {
+                  const res = await fetch('/api/auth/sandbox-session', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: 'admin@keyhole.sec', password: 'midnight2026' })
+                    headers: { 'Content-Type': 'application/json' }
                   });
                   const data = await res.json();
-                  if (res.ok && data.success) {
+                  if (res.ok && data.success && data.token) {
                     localStorage.setItem('keyhole-jwt', data.token);
-                    onLoginSuccess(data.user, data.token);
+                    onLoginSuccess(
+                      data.user || {
+                        id: 'sandbox_demo',
+                        email: 'sandbox@keyhole.local',
+                        name: 'Sandbox Evaluator',
+                        role: 'sandbox_demo'
+                      },
+                      data.token
+                    );
                     navigate(from, { replace: true });
                   } else {
-                    setEmail('admin@keyhole.sec');
-                    setPassword('midnight2026');
+                    setError(data.error || 'Could not start sandbox session.');
                   }
-                } catch {
-                  setEmail('admin@keyhole.sec');
-                  setPassword('midnight2026');
+                } catch (err: any) {
+                  setError(`Network error: ${err.message}`);
                 } finally {
                   setIsLoading(false);
                 }
@@ -808,13 +813,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 text-slate-700 hover:text-indigo-700 text-xs font-bold transition flex items-center justify-center space-x-2 shadow-2xs"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>1-Click Instant Sign In (Judge Demo Account)</span>
+              <span>Launch Scoped Evaluator Session (Sandbox Role)</span>
             </button>
+            <p className="text-[10px] text-center text-slate-400">
+              Issues a short-lived <code className="font-mono">sandbox_demo</code> JWT. Admin operations require full login.
+            </p>
           </div>
         )}
 
         <div className="text-center text-[10px] text-slate-400 font-mono">
-          Keyhole ZK Gateway &bull; Zero-Knowledge Perimeter on Midnight Compact v0.34
+          Keyhole ZK Gateway &bull; Causal Enforcement on Midnight (keyhole-enforcer.compact)
         </div>
       </div>
     </div>

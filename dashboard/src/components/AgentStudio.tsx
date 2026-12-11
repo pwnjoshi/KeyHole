@@ -31,6 +31,7 @@ import { ScopePolicy } from '../types.ts';
 import { ProofModal } from './ProofModal.tsx';
 import { DeveloperSdkModal } from './DeveloperSdkModal.tsx';
 import { useNavigate } from 'react-router-dom';
+import { buildAuthHeaders } from './authSession.ts';
 
 interface AgentStudioProps {
   policies: ScopePolicy[];
@@ -138,13 +139,10 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
     setExecutionResult(null);
 
     try {
-      const token = localStorage.getItem('keyhole-jwt');
+      const headers = await buildAuthHeaders(true);
       const res = await fetch('/api/agent/run', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers,
         body: JSON.stringify({
           connectionId: selectedConnectionId,
           prompt: prompt.trim(),
@@ -200,15 +198,12 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
     ];
 
     try {
-      const token = localStorage.getItem('keyhole-jwt');
+      const headers = await buildAuthHeaders(true);
       const promises = swarmAgents.map(async (agent) => {
         try {
           const res = await fetch('/api/agent/run', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-            },
+            headers,
             body: JSON.stringify({
               connectionId: agent.connId,
               prompt: agent.prompt,
@@ -455,13 +450,15 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
                   executionResult.status === 'COMPLIANT'
                     ? 'bg-emerald-100 text-emerald-800'
-                    : executionResult.status === 'HONEYPOT_TRAP'
+                    : executionResult.status === 'HONEYPOT_OR_KILL_SWITCH' || executionResult.status === 'HONEYPOT_TRAP'
                     ? 'bg-rose-700 text-white'
-                    : executionResult.status === 'NOT_CONNECTED'
+                    : executionResult.status === 'MIDNIGHT_UNAVAILABLE'
                     ? 'bg-amber-100 text-amber-800'
                     : 'bg-rose-100 text-rose-800'
                 }`}>
-                  {executionResult.status === 'HONEYPOT_TRAP' ? 'QUARANTINED (423)' : executionResult.status}
+                  {executionResult.status === 'HONEYPOT_OR_KILL_SWITCH' || executionResult.status === 'HONEYPOT_TRAP'
+                    ? 'QUARANTINED (423)'
+                    : executionResult.status}
                 </span>
               )}
             </div>
@@ -486,15 +483,15 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
 
                 {executionResult && !isRunning && (
                   <div className="space-y-4 text-xs">
-                    {/* Honeypot Alert Banner */}
-                    {executionResult.status === 'HONEYPOT_TRAP' && (
+                    {/* Honeypot / Kill Switch Alert Banner */}
+                    {(executionResult.status === 'HONEYPOT_OR_KILL_SWITCH' || executionResult.status === 'HONEYPOT_TRAP') && (
                       <div className="p-3.5 rounded-xl bg-rose-900 border border-rose-700 text-white font-mono space-y-1 shadow-sm">
                         <div className="flex items-center space-x-1.5 font-bold text-xs text-rose-200">
                           <ShieldAlert className="w-4 h-4 text-rose-400" />
-                          <span>SECURITY EVENT: CANARY HONEYPOT TRIGGERED</span>
+                          <span>SECURITY EVENT: CANARY HONEYPOT OR KILL SWITCH TRIGGERED</span>
                         </div>
                         <p className="text-[11px] text-rose-300">
-                          Unauthorized access to synthetic honeypot variable intercepted. Session locked (HTTP 423) and anchored to audit ledger.
+                          {executionResult.error || 'Unauthorized access to synthetic honeypot variable or active kill switch intercepted. Session locked (HTTP 423) and anchored to audit ledger.'}
                         </p>
                       </div>
                     )}
@@ -532,15 +529,17 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
                       </div>
                     </div>
 
-                    {/* Direct Connect CTA if unauthenticated */}
-                    {executionResult.status === 'NOT_CONNECTED' && (
-                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
-                        <span className="text-[11px] text-amber-800 font-semibold">Ready to connect Google Workspace?</span>
+                    {/* Fail-closed Midnight Stack Unavailable Banner */}
+                    {executionResult.status === 'MIDNIGHT_UNAVAILABLE' && (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-amber-900 font-semibold">
+                          Midnight Proof Server / Indexer unavailable (fail-closed HTTP 503). Check Midnight Ledger status.
+                        </span>
                         <button
-                          onClick={() => navigate('/integrations')}
-                          className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition flex items-center space-x-1"
+                          onClick={() => navigate('/circuit')}
+                          className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition flex items-center space-x-1 flex-shrink-0"
                         >
-                          <span>Connect in Hub</span>
+                          <span>Inspect Stack</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </div>
@@ -672,8 +671,8 @@ export const AgentStudio: React.FC<AgentStudioProps> = ({ policies }) => {
 
                 <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300 flex items-center justify-between">
                   <div>
-                    <span className="text-indigo-400 font-bold block mb-0.5">Midnight Mathematical Invariant:</span>
-                    <code className="text-emerald-400">assert((response_mask &amp; ~allowed_mask) == 0)</code>
+                    <span className="text-indigo-400 font-bold block mb-0.5">Midnight Mathematical Invariant (Vector&lt;32, Boolean&gt;):</span>
+                    <code className="text-emerald-400">assert(!(requested_mask[i] &amp;&amp; !allowed_mask[i]))</code>
                   </div>
                   <span className="text-[9px] font-bold text-emerald-400 bg-emerald-950 border border-emerald-800 px-2 py-0.5 rounded">
                     Verified Cryptographically

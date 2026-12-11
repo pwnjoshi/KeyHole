@@ -1,58 +1,199 @@
 {
   "manifest-version": "1",
-  "compiler-version": "0.34.0",
-  "language-version": "0.26.0",
-  "runtime-version": "0.19.0",
+  "compiler-version": "0.36.1",
+  "compiler-commit": "7fa3a117c5e7efe9d2c51da04263e5f0b3509144",
+  "language-version": "0.28.0",
+  "runtime-version": "0.21.0",
   "compiler": {
     "type": "directory",
     "contract-info.json": {
       "type": "file",
-      "size": 2195,
-      "hash": "fd6d0abf29ac915620b90c261e7a4e6d91a4467f1930301f51e120b162c26384"
+      "size": 14628,
+      "hash": "3b88d9992966a487402d474425cca0d21bc922cfe70f7081d5f6d74982562139"
     }
   },
   "contract": {
     "type": "directory",
     "index.d.ts": {
       "type": "file",
-      "size": 2611,
-      "hash": "edf330f46d9bf57b56293c2006d01b48e1e57b2d02451d255d664d93da22f071"
+      "size": 11228,
+      "hash": "57b25b37c156e8337637e9b44f2aec39c851fe73cf657ff422c81e15a7245751"
     },
     "index.js": {
       "type": "file",
-      "size": 27959,
-      "hash": "1793526bfc4e037454000790ef92ab0d75c244732a835b0bf45526b114f6974c"
+      "size": 217637,
+      "hash": "7bee6d11593d8224705efb568e4ec898f9df5413a14aa3525c90321e4ec5a613"
     },
     "index.js.map": {
       "type": "file",
-      "size": 1209,
-      "hash": "0cb65d3c9368d57bde4f69548a2b23ee4cd5faf34f625bdac4557817df30910d"
+      "size": 7288,
+      "hash": "7630056c3a3531cf2db5e8b3dab2333c3346104720a33bec485483bd090c4912"
     }
   },
   "zkir": {
     "type": "directory",
-    "verify_scope_membership.bzkir": {
+    "advance_epoch.bzkir": {
       "type": "file",
-      "size": 266,
-      "hash": "bfbb729ae55455e2c9ccac88692b5553066394f6710265c56b212507e753fbaf"
+      "size": 734,
+      "hash": "ab55f30ef2ac5762642ce4056af6055766dd8610da5928d651e29e3326ae5ad9"
     },
-    "verify_scope_membership.zkir": {
+    "advance_epoch.zkir": {
       "type": "file",
-      "size": 4513,
-      "hash": "5aefb8e38d59a2465d6e633687ba0af519a2a145c5a0d351e8821871a0457c3a"
+      "size": 2825,
+      "hash": "d6a876e2604dfce8cf5070604587f350c22d0712a8ae96f7ce1786bcd2b5efb0"
+    },
+    "authorize_and_consume_action.bzkir": {
+      "type": "file",
+      "size": 13771,
+      "hash": "d6baa1ce87a7a07e1c9e048f97f1a414072c0ce861c9f2065f6280f5d4f702f8"
+    },
+    "authorize_and_consume_action.zkir": {
+      "type": "file",
+      "size": 52404,
+      "hash": "5df762d9e9d2c7021fd7d125db183d62501135bddb341808d0002984770d2c64"
+    },
+    "record_selective_disclosure_audit.bzkir": {
+      "type": "file",
+      "size": 13881,
+      "hash": "2ff1764669ce6df0fd8fc1ae70777cefe802b692c26808f20b5a4ba157dcabea"
+    },
+    "record_selective_disclosure_audit.zkir": {
+      "type": "file",
+      "size": 57736,
+      "hash": "2466c7f595b6e470d2f60ffd5a2eb1453e7bc3d5d992058781eb30915e34e340"
+    },
+    "register_policy.bzkir": {
+      "type": "file",
+      "size": 2147,
+      "hash": "63c08cf7e5537504b1e9e889ea9625248ae5964209738da986d9626947386c0c"
+    },
+    "register_policy.zkir": {
+      "type": "file",
+      "size": 10684,
+      "hash": "168efc1641be47c2a1468b71581bab484bcdb9792f5681bedf805b270f49d440"
+    },
+    "restore_kill_switch.bzkir": {
+      "type": "file",
+      "size": 373,
+      "hash": "1d96a0c6b269052bc4cfb5cce9578755cc8a3f072e4eadef027ab0afad01472f"
+    },
+    "restore_kill_switch.zkir": {
+      "type": "file",
+      "size": 1633,
+      "hash": "59ef55cc7fc0bb6cb058571ba435ac591ab1429c5ba34917cdeef38b1b2c2f25"
+    },
+    "revoke_agent.bzkir": {
+      "type": "file",
+      "size": 548,
+      "hash": "da06a1b5515ac9e94bdc86f184da504c5243c217bf4d9e1985dcdb1e9f671f3d"
+    },
+    "revoke_agent.zkir": {
+      "type": "file",
+      "size": 2247,
+      "hash": "bab2d678fee330e1eb5d401b85cb296b19bc041ea392695728ca27dac9f5a982"
+    },
+    "revoke_policy.bzkir": {
+      "type": "file",
+      "size": 554,
+      "hash": "ac32b3e18916c572cb20e2482424898dc7686cc5feb2daf0f356dcc80b4b6b34"
+    },
+    "revoke_policy.zkir": {
+      "type": "file",
+      "size": 2253,
+      "hash": "40ea09df0412948f73238363cf5239860a6dc3303c3b1d399f8ee128f49d2689"
+    },
+    "trip_kill_switch.bzkir": {
+      "type": "file",
+      "size": 439,
+      "hash": "c077176b2ca415e109da7bcdc2381761379b02ee24f436a20e6a066a676e2775"
+    },
+    "trip_kill_switch.zkir": {
+      "type": "file",
+      "size": 1848,
+      "hash": "edbd4bd06a472a19faa8d5a324568116e76c15cbdbeed6c41bc441b0439de320"
     }
   },
   "keys": {
     "type": "directory",
-    "verify_scope_membership.prover": {
+    "advance_epoch.prover": {
       "type": "file",
-      "size": 551355,
-      "hash": "0a686071cf87502c4cab247ae8b710de68429c00a02615d2f52486abb729692e"
+      "size": 11277294,
+      "hash": "fcca48ece2ecefe859ad68426255a73bfb3fbaccc365dc6de756968fd7b5ce92"
     },
-    "verify_scope_membership.verifier": {
+    "advance_epoch.verifier": {
       "type": "file",
-      "size": 1351,
-      "hash": "ccbe084280d7788628c50b9e7d2de9d81e4b621d5e91c7433fcad16e42ec971a"
+      "size": 2121,
+      "hash": "887aee5b5346e6361802cf39a3c01ae2fdb8a3210938af6daa1b02c9bf33e20c"
+    },
+    "authorize_and_consume_action.prover": {
+      "type": "file",
+      "size": 45106907,
+      "hash": "dc9d0b04e9b7829b2c2a00025be7e11f0e7540053e978a8e3854db640ca0e9cd"
+    },
+    "authorize_and_consume_action.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "5c30002fadaf0cbff85c6a3d87c1d98624371d081634ffcec508c16b9437fa7e"
+    },
+    "record_selective_disclosure_audit.prover": {
+      "type": "file",
+      "size": 45107017,
+      "hash": "979972198053ce2808dda9d7fbfbd5ebf79c0112ea663140bd83c5dab4ad5091"
+    },
+    "record_selective_disclosure_audit.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "9188ab986f9359baf723c050add602aad5e140ce6c323fadb3af8ba065a0347a"
+    },
+    "register_policy.prover": {
+      "type": "file",
+      "size": 22550899,
+      "hash": "457cae1467e2efefadbf0ceaf216d9ca066cba099ba15c54ea4af21faa4eef7d"
+    },
+    "register_policy.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "481d2111e14040d3005ed654dd8cb941485ea70eb0d556fff150af2dc5c7071d"
+    },
+    "restore_kill_switch.prover": {
+      "type": "file",
+      "size": 11276933,
+      "hash": "1f5ff12d752ba05b64407bd64b5e8dc0c3d1afd907ddf05ca2f7fcf966ea49f1"
+    },
+    "restore_kill_switch.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "1f85e671edff166e2e03bb0897682e7ee857e6e57ac6d86d1675fe3bd216305f"
+    },
+    "revoke_agent.prover": {
+      "type": "file",
+      "size": 11277108,
+      "hash": "7fafac965a91135d79480b67016c679a0dc2de0dab91ee6e84a88e9b2b30a1bf"
+    },
+    "revoke_agent.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "50d7ec0fa9f0609bbac99fa97f64ea1739ce91e8408956cd4d6d383b465bd299"
+    },
+    "revoke_policy.prover": {
+      "type": "file",
+      "size": 11277114,
+      "hash": "a93ac44fe3353084106ca5fcca203c456de577e7500597e32ea9a6e55c61d3c6"
+    },
+    "revoke_policy.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "8a21dbb0e76210170ae66cd2823955290d574f967398c8d85dde4b6891660234"
+    },
+    "trip_kill_switch.prover": {
+      "type": "file",
+      "size": 11276999,
+      "hash": "05ba15b1a6df1df7bcc95ece82f8d05e3e6700d77e939f66f28885c333b1964d"
+    },
+    "trip_kill_switch.verifier": {
+      "type": "file",
+      "size": 2121,
+      "hash": "337c98325b38c2ba0d1d4e210cd464ef024549964e541801ea91b2dd6b1edf11"
     }
   }
 }

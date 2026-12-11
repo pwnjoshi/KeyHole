@@ -19,15 +19,22 @@ export interface NangoConnection {
 }
 
 export class NangoService {
-  private secretKey: string;
+  private secretKey: string | null;
   private baseUrl = 'https://api.nango.dev';
 
   constructor() {
-    this.secretKey = process.env.NANGO_SECRET_KEY || '03fb88bc-844d-42b7-a831-1479f31a346e';
+    this.secretKey = (process.env.NANGO_SECRET_KEY || '').trim() || null;
   }
 
   public isConfigured(): boolean {
-    return !!this.secretKey && this.secretKey.length > 5;
+    return Boolean(this.secretKey && this.secretKey.length > 5);
+  }
+
+  private requireSecretKey(): string {
+    if (!this.secretKey) {
+      throw new Error('Nango integration is not configured (NANGO_SECRET_KEY is unset).');
+    }
+    return this.secretKey;
   }
 
   public mapServiceToNangoSlug(serviceId: string): string {
@@ -81,10 +88,11 @@ export class NangoService {
       ];
     }
 
+    const secretKey = this.requireSecretKey();
     const response = await fetch(`${this.baseUrl}/connect/sessions`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.secretKey}`,
+        'Authorization': `Bearer ${secretKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(payload)
@@ -108,9 +116,10 @@ export class NangoService {
    * Fetch all active connections across all integrations for a user or tenant.
    */
   public async listConnections(): Promise<NangoConnection[]> {
+    const secretKey = this.requireSecretKey();
     const response = await fetch(`${this.baseUrl}/connection`, {
       headers: {
-        'Authorization': `Bearer ${this.secretKey}`
+        'Authorization': `Bearer ${secretKey}`
       }
     });
 
@@ -129,11 +138,12 @@ export class NangoService {
     connectionId: string,
     providerConfigKey: string
   ): Promise<any> {
+    const secretKey = this.requireSecretKey();
     const response = await fetch(
       `${this.baseUrl}/connection/${connectionId}?provider_config_key=${providerConfigKey}`,
       {
         headers: {
-          'Authorization': `Bearer ${this.secretKey}`
+          'Authorization': `Bearer ${secretKey}`
         }
       }
     );

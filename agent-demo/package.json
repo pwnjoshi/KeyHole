@@ -1,12 +1,16 @@
 {
   "name": "keyhole-demo-agent",
-  "version": "1.0.0",
-  "description": "Scripted autonomous agent demonstrating Keyhole zero-knowledge perimeter policy enforcement",
+  "version": "2.0.0",
+  "description": "Autonomous AI agent workflow and E2E verification suite against Midnight-gated Keyhole Gateway + SQLite",
+  "type": "module",
   "main": "demo-agent.ts",
   "scripts": {
-    "start": "tsx demo-agent.ts"
+    "start": "tsx demo-agent.ts",
+    "test": "tsx test-e2e-agent.ts"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@keyhole/sdk": "*"
+  },
   "devDependencies": {
     "@types/node": "^22.13.0",
     "tsx": "^4.19.3",

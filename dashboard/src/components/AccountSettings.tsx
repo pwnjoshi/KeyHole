@@ -63,7 +63,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({
 
   // API Key state
   const [apiKey, setApiKey] = useState(
-    (currentUser as any)?.apiKey || 'kh_live_9f8a2b3c4d5e6f7a8b9c0d1e2f3a4b5'
+    (currentUser as any)?.apiKey || ''
   );
   const [copiedKey, setCopiedKey] = useState(false);
 
@@ -74,7 +74,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({
   const getPasswordStrength = (pass: string) => {
     if (!pass) return { score: 0, label: 'None', color: 'bg-slate-200' };
     let score = 0;
-    if (pass.length >= 6) score += 1;
+    if (pass.length >= 8) score += 1;
     if (pass.length >= 10) score += 1;
     if (/[A-Z]/.test(pass)) score += 1;
     if (/[0-9]/.test(pass)) score += 1;
@@ -134,8 +134,8 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({
       setStatusMessage({ text: 'Please enter your current password', type: 'error' });
       return;
     }
-    if (newPassword.length < 6) {
-      setStatusMessage({ text: 'New password must be at least 6 characters', type: 'error' });
+    if (newPassword.length < 8) {
+      setStatusMessage({ text: 'New password must be at least 8 characters long', type: 'error' });
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -510,15 +510,17 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({
               <label className="block font-bold text-slate-700 mb-1.5 text-xs">Live API Gateway Key</label>
               <div className="flex items-center space-x-2">
                 <div className="flex-1 p-3 rounded-xl bg-slate-900 text-indigo-300 font-mono text-xs border border-slate-800 truncate">
-                  {apiKey}
+                  {apiKey || 'No active API key displayed — click "Regenerate Key" to issue a new personal access token'}
                 </div>
                 <button
                   onClick={() => {
+                    if (!apiKey) return;
                     navigator.clipboard.writeText(apiKey);
                     setCopiedKey(true);
                     setTimeout(() => setCopiedKey(false), 2000);
                   }}
-                  className="px-4 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition flex items-center space-x-1.5 shadow-sm"
+                  disabled={!apiKey}
+                  className="px-4 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition flex items-center space-x-1.5 shadow-sm"
                 >
                   {copiedKey ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedKey ? 'Copied' : 'Copy Key'}</span>
@@ -533,7 +535,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({
               <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block font-mono">1-Line Python SDK Integration:</span>
               <pre className="p-3 bg-white rounded-xl border border-slate-200 text-xs font-mono text-slate-800 overflow-x-auto">
 {`from keyhole import KeyholeShield
-shield = KeyholeShield(gateway_url="https://keyhole.techsangi.com.np", api_key="${apiKey}")
+shield = KeyholeShield(gateway_url="http://127.0.0.1:4000", api_key="${apiKey || '<YOUR_KEYHOLE_API_KEY>'}")
 tools = shield.get_tools(["gmail", "m365", "slack", "github", "postgres"])`}
               </pre>
             </div>
@@ -575,21 +577,21 @@ tools = shield.get_tools(["gmail", "m365", "slack", "github", "postgres"])`}
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-700">Prover Node Engine</span>
                 <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-mono font-bold">
-                  Compact v0.34
+                  Ledger 9
                 </span>
               </div>
               <div className="space-y-1.5 text-[11px] text-slate-600">
                 <div className="flex justify-between">
                   <span>Proving Architecture:</span>
-                  <span className="font-bold text-slate-800">Local Compact ZKIR Prover</span>
+                  <span className="font-bold text-slate-800">Midnight Proof Server (:6300)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Proving Latency:</span>
-                  <span className="font-bold text-emerald-600">~7ms median (Sub-second)</span>
+                  <span>Smart Contract:</span>
+                  <span className="font-bold text-emerald-600">keyhole-enforcer.compact</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Network Target:</span>
-                  <span className="font-bold text-indigo-600">Midnight Testnet Preview (42)</span>
+                  <span className="font-bold text-indigo-600">Midnight Devnet (undeployed)</span>
                 </div>
               </div>
             </div>

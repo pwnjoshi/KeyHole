@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run build:prod",
+  "buildCommand": "npm run build --prefix dashboard",
   "outputDirectory": "dashboard/dist",
   "rewrites": [
     {

@@ -24,6 +24,7 @@ import { DocumentationHub } from './components/DocumentationHub.tsx';
 import { AccountSettings } from './components/AccountSettings.tsx';
 import { ScrollToTop } from './components/ScrollToTop.tsx';
 import { ScopePolicy, AuditEvent, ConnectorInfo, AuthUser } from './types.ts';
+import { buildAuthHeaders, SANDBOX_JWT_STORAGE_KEY } from './components/authSession.ts';
 
 function AppContent() {
   const location = useLocation();
@@ -77,7 +78,7 @@ function AppContent() {
       const [policiesRes, eventsRes, connectorsRes] = await Promise.all([
         fetch('/api/policies'),
         fetch('/api/audit-logs?limit=50'),
-        fetch('/api/connectors')
+        fetch('/api/connectors/status')
       ]);
 
       if (policiesRes.ok) {
@@ -125,7 +126,7 @@ function AppContent() {
     // Setup Server-Sent Events (SSE) stream for real-time audit feed
     let eventSource: EventSource | null = null;
     const connectSSE = () => {
-      eventSource = new EventSource('/api/audit-stream');
+      eventSource = new EventSource('/api/events/stream');
 
       eventSource.onopen = () => {
         setIsConnected(true);
@@ -214,9 +215,10 @@ function AppContent() {
         requestedFields = [...requestedFields, 'body', 'attachments'];
       }
 
+      const headers = await buildAuthHeaders(true);
       const res = await fetch('/api/query', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           connectionId,
           requestedFields,
@@ -226,11 +228,11 @@ function AppContent() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        showToast(`In-Scope Query for '${policyName}' SUCCEEDED! Midnight ZK proof generated.`, 'success');
-      } else if (res.status === 403) {
-        showToast(`Out-of-Scope Query for '${policyName}' BLOCKED by Gateway (403 Forbidden).`, 'error');
+        showToast(`In-Scope Query for '${policyName}' SUCCEEDED! Midnight ZK proof settled.`, 'success');
+      } else if (res.status === 403 || res.status === 423) {
+        showToast(`Query for '${policyName}' REJECTED (${res.status}): ${data.error || 'Policy gate blocked'}.`, 'error');
       } else {
-        showToast(`Request failed: ${data.error}`, 'error');
+        showToast(`Request failed (${res.status}): ${data.error}`, 'error');
       }
     } catch (err: any) {
       showToast(`Network error triggering query: ${err.message}`, 'error');
@@ -241,13 +243,17 @@ function AppContent() {
 
   const handleClearEvents = async () => {
     try {
-      const res = await fetch('/api/events', { method: 'DELETE' });
+      const headers = await buildAuthHeaders(false);
+      const res = await fetch('/api/events', { method: 'DELETE', headers });
       if (res.ok) {
         setEvents([]);
         showToast('Audit log cleared', 'info');
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Admin role required to clear audit events', 'error');
       }
-    } catch (e) {
-      setEvents([]);
+    } catch {
+      showToast('Failed to clear audit events', 'error');
     }
   };
 
@@ -266,6 +272,7 @@ function AppContent() {
         onConnectWallet={() => setIsWalletModalOpen(true)}
         onLogout={() => {
           localStorage.removeItem('keyhole-jwt');
+          sessionStorage.removeItem(SANDBOX_JWT_STORAGE_KEY);
           setCurrentUser(null);
           showToast('Logged out successfully', 'info');
         }}
@@ -334,7 +341,7 @@ function AppContent() {
           />
 
           {/* 4. Public ZK Circuit Explorer */}
-          <Route path="/circuit" element={<ZKExplorer />} />
+          <Route path="/circuit" element={<ZKExplorer currentUser={currentUser} />} />
 
           {/* 5. Protected: Autonomous AI Agent Execution Studio */}
           <Route
@@ -448,7 +455,7 @@ function AppContent() {
             }
             setWalletAddress(addr);
             setIsWalletModalOpen(false);
-            showToast('Lace Wallet connected (Midnight Testnet)', 'success');
+            showToast('Midnight Wallet connected', 'success');
           }}
           onDisconnect={() => {
             if (currentUser?.email) {

@@ -115,32 +115,39 @@ export class SlackConnector implements DataConnector {
         });
         const channelsData: any = await channelsRes.json();
 
-        if (channelsData.ok && channelsData.channels && channelsData.channels.length > 0) {
-          const targetChannel = channelsData.channels[0];
-          const historyRes = await fetch(`https://slack.com/api/conversations.history?channel=${targetChannel.id}&limit=${max}`, {
-            headers: { 'Authorization': `Bearer ${this.token}` }
-          });
-          const historyData: any = await historyRes.json();
-
-          if (historyData.ok && historyData.messages) {
-            return historyData.messages.map((m: any, idx: number) => ({
-              id: m.client_msg_id || `slack_msg_${m.ts}`,
-              channel_name: `#${targetChannel.name}`,
-              channel_type: targetChannel.is_private ? 'private_channel' : 'public_channel',
-              sender_name: m.user || 'Team Member',
-              sender_id: m.user || `U00${idx}`,
-              timestamp: new Date(parseFloat(m.ts) * 1000).toISOString(),
-              reaction_count: (m.reactions || []).reduce((acc: number, r: any) => acc + (r.count || 0), 0),
-              // Confidential properties to be masked by Keyhole Zero-Knowledge engine:
-              message_text: m.text || '',
-              threads: m.reply_count ? [`${m.reply_count} thread replies`] : [],
-              files: (m.files || []).map((f: any) => f.name),
-              dm_history: ''
-            }));
-          }
+        if (!channelsData.ok) {
+          throw new Error(`Slack conversations.list failed: ${channelsData.error || 'unknown_error'}`);
         }
-      } catch (liveErr) {
-        console.warn('[SlackConnector] Live fetch failed, falling back to sandbox records:', liveErr);
+        if (!channelsData.channels || channelsData.channels.length === 0) {
+          return [];
+        }
+        const targetChannel = channelsData.channels[0];
+        const historyRes = await fetch(`https://slack.com/api/conversations.history?channel=${targetChannel.id}&limit=${max}`, {
+          headers: { 'Authorization': `Bearer ${this.token}` }
+        });
+        const historyData: any = await historyRes.json();
+
+        if (!historyData.ok) {
+          throw new Error(`Slack conversations.history failed: ${historyData.error || 'unknown_error'}`);
+        }
+        return (historyData.messages || []).map((m: any, idx: number) => ({
+          id: m.client_msg_id || `slack_msg_${m.ts}`,
+          channel_name: `#${targetChannel.name}`,
+          channel_type: targetChannel.is_private ? 'private_channel' : 'public_channel',
+          sender_name: m.user || 'Team Member',
+          sender_id: m.user || `U00${idx}`,
+          timestamp: new Date(parseFloat(m.ts) * 1000).toISOString(),
+          reaction_count: (m.reactions || []).reduce((acc: number, r: any) => acc + (r.count || 0), 0),
+          // Confidential properties to be masked by Keyhole Zero-Knowledge engine:
+          message_text: m.text || '',
+          threads: m.reply_count ? [`${m.reply_count} thread replies`] : [],
+          files: (m.files || []).map((f: any) => f.name),
+          dm_history: ''
+        }));
+      } catch (liveErr: any) {
+        const err: any = new Error(`Live Slack API fetch failed: ${liveErr.message}`);
+        err.statusCode = 502;
+        throw err;
       }
     }
 

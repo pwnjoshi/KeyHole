@@ -18,28 +18,35 @@
     background-color: #f8fafc;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
   }
 }
 
-code, pre {
-  font-family: 'JetBrains Mono', monospace;
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Subtle background grid pattern for enterprise look */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision architectural grid with soft radial edge fade */
 .bg-grid-pattern {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 15%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 15%, #000 50%, transparent 100%);
 }
 
-/* Fast, Single-Pass Smooth Page Entrance (No double-firing or laggy delays) */
+/* Crisp single-pass page entrance */
 @keyframes pageEnter {
   0% {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   100% {
     opacity: 1;
@@ -48,22 +55,10 @@ code, pre {
 }
 
 .animate-entrance {
-  animation: pageEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Staggered Landing Page Smooth Entrance Animations */
 @keyframes heroEntrance {
-  0% {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes heroFadeUp {
   0% {
     opacity: 0;
     transform: translateY(14px);
@@ -74,38 +69,54 @@ code, pre {
   }
 }
 
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-hero-badge {
-  animation: heroFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+  animation: heroFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
 }
 
 .animate-hero-title {
-  animation: heroEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: heroEntrance 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
 .animate-hero-sub {
-  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+  animation: heroFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
 }
 
 .animate-hero-visualizer {
-  animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
 }
 
-/* Subtle enterprise shadow and border tokens */
+/* Enterprise surface elevation tokens */
 .shadow-subtle {
-  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
 .shadow-card {
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 1px 2px 0 rgba(15, 23, 42, 0.04),
+    0 4px 12px -2px rgba(15, 23, 42, 0.04);
 }
 
 .shadow-card-hover {
-  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  box-shadow:
+    0 2px 4px 0 rgba(15, 23, 42, 0.05),
+    0 12px 24px -4px rgba(15, 23, 42, 0.08);
 }
 
-/* Subtle glow effect for keyhole metaphor */
-.keyhole-glow {
-  box-shadow: 0 0 60px -15px rgba(99, 102, 241, 0.25);
+.shadow-terminal {
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 20px 40px -12px rgba(15, 23, 42, 0.22);
 }
 
 /* Print optimization for official certificate export */
@@ -115,47 +126,37 @@ code, pre {
     color: #000000 !important;
   }
 
-  /* Hide everything except the certificate modal */
   body > * {
     visibility: hidden !important;
   }
 
-  #certificate-print-area, #certificate-print-area * {
+  #print-certificate-portal,
+  #print-certificate-portal * {
     visibility: visible !important;
   }
 
-  #certificate-print-area {
+  #print-certificate-portal {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
     width: 100% !important;
-    max-width: 100% !important;
     margin: 0 !important;
-    padding: 20px !important;
-    border: 2px solid #0f172a !important;
-    box-shadow: none !important;
-    border-radius: 12px !important;
+    padding: 0 !important;
     background: #ffffff !important;
-    z-index: 999999 !important;
+    box-shadow: none !important;
   }
 
   .no-print {
     display: none !important;
   }
-}
 
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  @page {
+    size: portrait;
+    margin: 12mm;
+  }
 }

@@ -214,11 +214,13 @@ export class GmailConnector implements DataConnector {
     if (fs.existsSync(this.tokenPath)) {
       try {
         const token = JSON.parse(fs.readFileSync(this.tokenPath, 'utf8'));
-        if (this.oauth2Client) {
-          this.oauth2Client.setCredentials(token);
+        if (token && typeof token.access_token === 'string' && token.access_token.trim().length > 0) {
+          if (this.oauth2Client) {
+            this.oauth2Client.setCredentials(token);
+          }
+          this.connectedAccountEmail = token.account_email || '';
+          this.authType = 'oauth';
         }
-        this.connectedAccountEmail = token.account_email || '';
-        this.authType = 'oauth';
       } catch (e) {
         console.warn('[GmailConnector] Failed to parse gmail-token.json:', e);
       }
@@ -373,14 +375,11 @@ export class GmailConnector implements DataConnector {
         }
       }
 
-      if (records.length === 0) {
-        return this.getSandboxRecords(params);
-      }
-
       return records;
     } catch (err: any) {
-      console.warn('[GmailConnector] Live fetch failed, falling back to sandbox:', err.message);
-      return this.getSandboxRecords(params);
+      const liveErr: any = new Error(`Live Gmail API fetch failed: ${err.message}`);
+      liveErr.statusCode = 502;
+      throw liveErr;
     }
   }
 

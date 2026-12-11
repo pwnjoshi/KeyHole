@@ -1,0 +1,11 @@
+{
+  "networkId": "undeployed",
+  "contractAddress": "382e776337e4600bf1b8c5f6d082ba1cf1904031569d1e1f3e013052635b8cf5",
+  "deployTxId": "00ad592c8973e433a63ff8cbd955ff1c69fcfb4405f162af584c0c984f5ed826b8",
+  "blockHeight": 1135,
+  "policyRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "currentEpoch": "1",
+  "globalKillSwitch": false,
+  "zkVerifyingKeyHash": "0x5c30002fadaf0cbff85c6a3d87c1d98624371d081634ffcec508c16b9437fa7e",
+  "deployedAt": "2026-12-11T05:20:20.646Z"
+}

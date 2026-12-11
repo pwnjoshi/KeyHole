@@ -1,182 +1,371 @@
-// test-e2e.mjs: Comprehensive automated integration test suite for Keyhole Gateway & Midnight ZK Engine
+// test-e2e.mjs: Automated HTTP E2E suite for Keyhole Gateway v2
 process.env.NODE_ENV = 'test';
 
+import assert from 'node:assert/strict';
+
 async function main() {
-  const { app } = await import('./dist/index.js');
-  
-  const server = app.listen(0, '127.0.0.1', async () => {
+  const { createGatewayApp } = await import('./dist/index.js');
+  const { validateConfig } = await import('./dist/config.js');
+  const { sha256 } = await import('@noble/hashes/sha256');
+  const crypto = await import('node:crypto');
+
+  const adminSecret = 'b'.repeat(64);
+  const jwtSecret = 'e2e-gateway-jwt-secret-key-at-least-32-chars';
+  const contractAddress = '0200000000000000000000000000000000000000000000000000000000000001';
+
+  // Use live Midnight endpoints if MIDNIGHT_LIVE_E2E=1, otherwise wire an in-memory contract harness
+  const isLiveMidnight = process.env.MIDNIGHT_LIVE_E2E === '1';
+
+  let transport;
+  if (!isLiveMidnight) {
+    // Minimal faithful transport over dist/proof-client.js helpers for E2E verification without Docker
+    const pc = await import('./dist/proof-client.js');
+    const policyTree = new pc.PolicyMerkleTree();
+    let leafCount = 0;
+    let blockHeight = 100;
+    let epoch = 1n;
+    let killSwitch = false;
+    const usedNullifiers = new Set();
+    const pendingActions = new Map();
+    const disclosureClaims = new Map();
+    let verifications = 0n;
+
+    const nextTx = (tag) => {
+      blockHeight++;
+      return pc.toHex32(sha256(new TextEncoder().encode(`${tag}:${blockHeight}:${crypto.randomUUID()}`)));
+    };
+
+    transport = {
+      contractAddress,
+      networkId: 'undeployed',
+      async healthCheck() {
+        return { nodeOk: true, indexerOk: true, proofServerOk: true, contractFound: true, blockHeight };
+      },
+      async registerPolicy({ leaf }) {
+        const leafHash = pc.computePolicyLeafHash(leaf);
+        const leafIndex = leafCount++;
+        policyTree.setLeaf(leafIndex, leafHash);
+        return { leafHash, leafIndex, txId: nextTx('reg'), blockHeight, policyRoot: policyTree.getRoot() };
+      },
+      async authorizeAndConsumeAction(params) {
+        if (killSwitch) throw new pc.MidnightPolicyRejectedError('Emergency kill switch active', 423);
+        if (usedNullifiers.has(params.publicNullifier)) {
+          throw new pc.MidnightPolicyRejectedError('Replay detected: nullifier already used', 403);
+        }
+        if (!pc.PolicyMerkleTree.verifyPath(params.merklePath, policyTree.getRoot())) {
+          throw new pc.MidnightPolicyRejectedError('Invalid policy Merkle proof', 403);
+        }
+        for (let i = 0; i < 32; i++) {
+          if (params.actionWitness.requestedMask[i] && !params.leaf.allowedMask[i]) {
+            throw new pc.MidnightPolicyRejectedError('Scope violation', 403);
+          }
+        }
+        usedNullifiers.add(params.publicNullifier);
+        const leafHash = pc.computePolicyLeafHash(params.leaf);
+        const actionCommit = pc.computeActionCommitHash({
+          policyId: params.publicPolicyId,
+          leafHash,
+          requestedMask: params.actionWitness.requestedMask,
+          requestedRecords: params.actionWitness.requestedRecords,
+          isMutation: params.actionWitness.isMutation,
+          actionParamsHash: params.actionWitness.actionParamsHash,
+          nullifier: params.publicNullifier
+        });
+        pendingActions.set(params.publicNullifier, actionCommit);
+        verifications++;
+        return { actionCommit, txId: nextTx('auth'), blockHeight, contractAddress, epoch };
+      },
+      async recordSelectiveDisclosureAudit(params) {
+        if (!pendingActions.has(params.publicNullifier)) {
+          throw new pc.MidnightPolicyRejectedError('Missing pending action', 403);
+        }
+        disclosureClaims.set(params.publicNullifier, params.publicDisclosureClaim);
+        return {
+          txId: nextTx('audit'),
+          blockHeight,
+          contractAddress,
+          disclosureClaim: params.publicDisclosureClaim,
+          auditCommitment: params.publicAuditCommitment
+        };
+      },
+      async tripKillSwitch() {
+        killSwitch = true;
+        return { txId: nextTx('trip'), blockHeight };
+      },
+      async restoreKillSwitch() {
+        killSwitch = false;
+        return { txId: nextTx('restore'), blockHeight };
+      },
+      async revokePolicy() {
+        return { txId: nextTx('rev_pol'), blockHeight };
+      },
+      async revokeAgent() {
+        return { txId: nextTx('rev_ag'), blockHeight };
+      },
+      async advanceEpoch() {
+        epoch++;
+        return { txId: nextTx('epoch'), blockHeight, currentEpoch: epoch };
+      },
+      async queryContractState() {
+        return {
+          contractAddress,
+          networkId: 'undeployed',
+          blockHeight,
+          globalKillSwitch: killSwitch,
+          currentEpoch: epoch,
+          policyRoot: policyTree.getRoot(),
+          verificationCounter: verifications,
+          blockedOrRevokedCounter: 0n,
+          revokedPolicies: [],
+          revokedAgents: [],
+          zkVerifyingKeyHash: '0x' + 'cd'.repeat(32)
+        };
+      },
+      async verifyDisclosureClaim({ nullifier, expectedClaim }) {
+        const onChainClaim = disclosureClaims.get(nullifier) || null;
+        return {
+          verified: Boolean(onChainClaim && onChainClaim === expectedClaim),
+          onChainClaim,
+          blockHeight,
+          contractAddress
+        };
+      }
+    };
+  }
+
+  const config = validateConfig(
+    {
+      ...process.env,
+      NODE_ENV: 'production',
+      JWT_SECRET: jwtSecret,
+      MIDNIGHT_NODE_URL: process.env.MIDNIGHT_NODE_URL || 'http://127.0.0.1:9944',
+      MIDNIGHT_INDEXER_URL: process.env.MIDNIGHT_INDEXER_URL || 'http://127.0.0.1:8088/api/v4/graphql',
+      MIDNIGHT_PROOF_SERVER_URL: process.env.MIDNIGHT_PROOF_SERVER_URL || 'http://127.0.0.1:6300',
+      MIDNIGHT_CONTRACT_ADDRESS: process.env.MIDNIGHT_CONTRACT_ADDRESS || contractAddress,
+      MIDNIGHT_ADMIN_SECRET: process.env.MIDNIGHT_ADMIN_SECRET || adminSecret,
+      SQLITE_DB_PATH: ':memory:'
+    },
+    { allowTestDefaults: false }
+  );
+
+  const ctx = createGatewayApp({
+    config,
+    transport,
+    bootstrapUsers: [
+      {
+        id: 'usr_e2e_admin',
+        email: 'admin@keyhole.sec',
+        password: 'E2E-Admin-Password-2026!',
+        name: 'E2E Admin',
+        role: 'admin'
+      }
+    ]
+  });
+  await ctx.initializeMidnightAndPolicies();
+
+  const server = ctx.app.listen(0, '127.0.0.1', async () => {
     const port = server.address().port;
     const BASE_URL = `http://127.0.0.1:${port}`;
-    console.log(`🧪 Starting Keyhole Automated End-to-End Test Suite (${BASE_URL})...\n`);
-    
+    console.log(`Starting Keyhole v2 Automated E2E Test Suite (${BASE_URL})...\n`);
+
     let passed = 0;
     let failed = 0;
 
-    async function test(name, fn) {
+    async function runTest(name, fn) {
       try {
-        process.stdout.write(`  ▶ Running: ${name}... `);
+        process.stdout.write(`  > ${name}... `);
         await fn();
-        console.log('✅ PASS');
+        console.log('PASS');
         passed++;
       } catch (e) {
-        console.log(`❌ FAIL: ${e.message}`);
+        console.log(`FAIL: ${e.message}`);
         failed++;
       }
     }
 
-    // 1. Health Check
-    await test('Health check returns 200 with registered connectors', async () => {
+    let adminToken = '';
+    let sandboxToken = '';
+    let lastProof = null;
+
+    await runTest('Health check returns 200 with sqlite_enterprise registered', async () => {
       const res = await fetch(`${BASE_URL}/api/health`);
-      if (!res.ok) throw new Error(`Status ${res.status}`);
+      assert.equal(res.status, 200);
       const data = await res.json();
-      if (data.status !== 'healthy') throw new Error('Status not healthy');
-      if (!data.connectorsRegistered.includes('m365')) throw new Error('M365 connector missing');
-      if (!data.connectorsRegistered.includes('slack')) throw new Error('Slack connector missing');
+      assert.equal(data.status, 'healthy');
+      assert.ok(data.connectorsRegistered.includes('sqlite_enterprise'));
     });
 
-    // 2. Authentication
-    let jwtToken = '';
-    await test('User login with demo admin credentials', async () => {
-      const res = await fetch(`${BASE_URL}/api/auth/login`, {
+    await runTest('Admin login works with scrypt password and rejects legacy midnight2026 bypass', async () => {
+      const bad = await fetch(`${BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: 'admin@keyhole.sec', password: 'midnight2026' })
       });
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const data = await res.json();
-      if (!data.token) throw new Error('Token not returned');
-      jwtToken = data.token;
-    });
+      assert.equal(bad.status, 401);
 
-    // 3. Authenticated Session Check
-    await test('Verify authenticated session with JWT token', async () => {
-      const res = await fetch(`${BASE_URL}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${jwtToken}` }
-      });
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const data = await res.json();
-      if (data.user.email !== 'admin@keyhole.sec') throw new Error('User mismatch');
-    });
-
-    // 4. Policy Management
-    await test('List active policies returns all 8 enterprise policies', async () => {
-      const res = await fetch(`${BASE_URL}/api/policies`);
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const data = await res.json();
-      if (data.policies.length < 7) throw new Error(`Expected at least 7 policies, got ${data.policies.length}`);
-    });
-
-    // 5. Query Execution: Microsoft 365 In-Scope Query
-    await test('Execute in-scope query against Microsoft 365 and verify Midnight ZK proof', async () => {
-      const res = await fetch(`${BASE_URL}/api/query`, {
+      const good = await fetch(`${BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          connectionId: 'conn_m365_invoices',
-          requestedFields: ['from', 'subject', 'received_time'],
-          params: { maxResults: 3 }
-        })
+        body: JSON.stringify({ email: 'admin@keyhole.sec', password: 'E2E-Admin-Password-2026!' })
       });
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const data = await res.json();
-      if (!data.success) throw new Error('Execution not successful');
-      if (data.records.length === 0) throw new Error('No records returned');
-      if (!data.proof || !data.proof.proofId) throw new Error('Midnight ZK proof missing');
-      if (!data.proof.isCompliant) throw new Error('ZK proof marked as non-compliant');
-      
-      // Check that confidential body text was NOT leaked
-      for (const record of data.records) {
-        if (record.body !== undefined || record.body_content !== undefined) {
-          throw new Error('Confidential body text was leaked in in-scope response!');
-        }
-      }
+      assert.equal(good.status, 200);
+      const data = await good.json();
+      adminToken = data.token;
+      assert.ok(adminToken);
     });
 
-    // 6. Threat Defense: Out-of-Scope Prompt Injection Attack
-    await test('Execute out-of-scope exfiltration attack and verify 403 Forbidden intercept', async () => {
-      const res = await fetch(`${BASE_URL}/api/query`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          connectionId: 'conn_m365_invoices',
-          requestedFields: ['from', 'subject', 'body_content', 'attachments'], // body_content & attachments are forbidden
-          params: { maxResults: 3 }
-        })
-      });
-      if (res.status !== 403) throw new Error(`Expected HTTP 403, got ${res.status}`);
+    await runTest('Sandbox session issues low-privilege JWT', async () => {
+      const res = await fetch(`${BASE_URL}/api/auth/sandbox-session`, { method: 'POST' });
+      assert.equal(res.status, 200);
       const data = await res.json();
-      if (data.success !== false) throw new Error('Attack was not blocked');
-      if (!data.unauthorizedFields || !data.unauthorizedFields.includes('body_content')) {
-        throw new Error('Unauthorized fields not identified in error response');
-      }
+      sandboxToken = data.token;
+      assert.equal(data.user.role, 'sandbox_demo');
     });
 
-    // 7. Slack Enterprise Grid Connector In-Scope Query
-    await test('Execute in-scope query against Slack Enterprise and verify Midnight ZK proof', async () => {
+    await runTest('Authenticated SQLite customer_accounts read settles Phase 2+4 with zero PII leak', async () => {
       const res = await fetch(`${BASE_URL}/api/query`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          Authorization: `Bearer ${sandboxToken}`,
+          'Content-Type': 'application/json'
+        },
         body: JSON.stringify({
-          connectionId: 'conn_slack_triage',
-          requestedFields: ['channel_name', 'sender_name', 'timestamp'],
-          params: { maxResults: 3 }
-        })
-      });
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const data = await res.json();
-      if (!data.proof || !data.proof.isCompliant) throw new Error('Slack query proof missing or failed');
-    });
-
-    // 8. GitHub Release & Issue Connector In-Scope Query
-    await test('Execute in-scope query against GitHub and verify Midnight ZK proof', async () => {
-      const res = await fetch(`${BASE_URL}/api/query`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          connectionId: 'conn_github_triage',
-          requestedFields: ['repo_name', 'issue_title', 'author', 'state'],
-          params: { maxResults: 3 }
-        })
-      });
-      if (!res.ok) throw new Error(`Status ${res.status}`);
-      const data = await res.json();
-      if (!data.proof || !data.proof.isCompliant) throw new Error('GitHub query proof missing or failed');
-    });
-
-    // 9. PostgreSQL SQL Proxy Masking Query
-    await test('Execute in-scope query against PostgreSQL SQL Proxy and verify credit card masking', async () => {
-      const res = await fetch(`${BASE_URL}/api/query`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          connectionId: 'conn_postgres_analytics',
+          connectionId: 'conn_sqlite_customers',
           requestedFields: ['row_id', 'customer_tier', 'subscription_status', 'region'],
           params: { maxResults: 3 }
         })
       });
-      if (!res.ok) throw new Error(`Status ${res.status}`);
+      assert.equal(res.status, 200);
       const data = await res.json();
-      if (!data.proof || !data.proof.isCompliant) throw new Error('Postgres query proof missing or failed');
+      assert.equal(data.dataSource, 'live_sqlite');
+      assert.ok(data.data.length >= 2);
+      assert.equal(data.proof.proverEngine, 'midnight-proof-server');
+      for (const r of data.data) {
+        assert.equal(r.salary, undefined);
+        assert.equal(r.credit_card_hash, undefined);
+      }
+      lastProof = data.proof;
     });
 
-    // 10. Audit Log Retrieval
-    await test('Inspect live audit events from Supabase', async () => {
-      const res = await fetch(`${BASE_URL}/api/audit-logs?limit=20`);
-      if (!res.ok) throw new Error(`Status ${res.status}`);
+    await runTest('Selective disclosure verification validates on-chain claim', async () => {
+      const res = await fetch(`${BASE_URL}/api/audit/verify-disclosure`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sandboxToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          nullifier: lastProof.nullifier,
+          complianceTag: 'KEYHOLE_COMPLIANT:conn_sqlite_customers',
+          redactedPayloadHash: lastProof.redactedPayloadHash
+        })
+      });
+      assert.equal(res.status, 200);
       const data = await res.json();
-      if (!Array.isArray(data.events)) throw new Error('Events is not an array');
+      assert.equal(data.verified, true);
+      assert.equal(data.rawPayloadDisclosed, false);
     });
 
-    console.log('\n========================================');
-    console.log(`📊 Test Results: ${passed} Passed, ${failed} Failed`);
-    console.log('========================================\n');
+    await runTest('Authenticated SQLite expense_approvals mutation commits with auditTxId', async () => {
+      const res = await fetch(`${BASE_URL}/api/mutate`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          connectionId: 'conn_sqlite_expenses',
+          operation: 'approve_expense',
+          payload: { vendor: 'AWS', subject: 'E2E Compute', amount_cents: 4250 }
+        })
+      });
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.reconciliationStatus, 'SETTLED');
+      assert.equal(data.data[0].tx_id, data.proof.auditTxId);
+    });
 
+    await runTest('Out-of-scope salary exfiltration blocked with 403', async () => {
+      const res = await fetch(`${BASE_URL}/api/query`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sandboxToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          connectionId: 'conn_sqlite_customers',
+          requestedFields: ['row_id', 'salary']
+        })
+      });
+      assert.equal(res.status, 403);
+    });
+
+    await runTest('Replay attack with reused nonce blocked with 403', async () => {
+      const nonce = 'e2e-fixed-nonce-99';
+      const r1 = await fetch(`${BASE_URL}/api/query`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sandboxToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          connectionId: 'conn_sqlite_customers',
+          requestedFields: ['row_id'],
+          nonce
+        })
+      });
+      assert.equal(r1.status, 200);
+
+      const r2 = await fetch(`${BASE_URL}/api/query`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sandboxToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          connectionId: 'conn_sqlite_customers',
+          requestedFields: ['row_id'],
+          nonce
+        })
+      });
+      assert.equal(r2.status, 403);
+    });
+
+    await runTest('Admin kill switch blocks subsequent agent queries (423) until restored', async () => {
+      const trip = await fetch(`${BASE_URL}/api/midnight/admin/kill-switch`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      assert.equal(trip.status, 200);
+
+      const blocked = await fetch(`${BASE_URL}/api/query`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${sandboxToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          connectionId: 'conn_sqlite_customers',
+          requestedFields: ['row_id']
+        })
+      });
+      assert.equal(blocked.status, 423);
+
+      const restore = await fetch(`${BASE_URL}/api/midnight/admin/restore-kill-switch`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${adminToken}` }
+      });
+      assert.equal(restore.status, 200);
+    });
+
+    console.log(`\nE2E Results: ${passed} Passed, ${failed} Failed\n`);
     server.close();
+    await ctx.close();
     process.exit(failed > 0 ? 1 : 0);
   });
 }
 
 main().catch((e) => {
-  console.error('Fatal test error:', e);
+  console.error('Fatal E2E test error:', e);
   process.exit(1);
 });

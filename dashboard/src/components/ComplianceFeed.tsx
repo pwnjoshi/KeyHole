@@ -64,7 +64,7 @@ export const ComplianceFeed: React.FC<ComplianceFeedProps> = ({
         <div className="space-y-2.5">
           {validEvents.map((evt) => {
             const isBlocked = evt.type === 'BLOCKED';
-            const txId = evt.midnightTxId || `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+            const txId = evt.auditTxId || evt.authorizeTxId || evt.midnightTxId || evt.proofDetails?.midnightTxId || null;
 
             return (
               <div
@@ -112,7 +112,7 @@ export const ComplianceFeed: React.FC<ComplianceFeedProps> = ({
                     <p className="text-[10px]">{evt.deliveredFieldCount || 0} fields delivered</p>
                   </div>
 
-                  {(evt.proofDetails || evt.proofId || evt.midnightTxId) && (
+                  {(evt.proofDetails || evt.proofId || txId) && (
                     <div className="flex items-center space-x-1.5">
                       <button
                         onClick={() => onInspectProof(evt)}
@@ -142,7 +142,13 @@ export const ComplianceFeed: React.FC<ComplianceFeedProps> = ({
       {/* Block Explorer Modal */}
       {selectedEventForExplorer && (
         <BlockExplorerModal
-          txHash={selectedEventForExplorer.midnightTxId || `0x${Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('')}`}
+          txHash={selectedEventForExplorer.midnightTxId || selectedEventForExplorer.auditTxId || selectedEventForExplorer.authorizeTxId || null}
+          authorizeTxId={selectedEventForExplorer.authorizeTxId || selectedEventForExplorer.proofDetails?.authorizeTxId || null}
+          auditTxId={selectedEventForExplorer.auditTxId || selectedEventForExplorer.proofDetails?.auditTxId || null}
+          contractAddress={selectedEventForExplorer.proofDetails?.contractAddress ?? null}
+          blockHeight={selectedEventForExplorer.blockHeight ?? selectedEventForExplorer.proofDetails?.blockHeight ?? null}
+          nullifier={selectedEventForExplorer.nullifier || selectedEventForExplorer.proofDetails?.nullifier || null}
+          disclosureClaim={selectedEventForExplorer.disclosureClaim || selectedEventForExplorer.proofDetails?.disclosureClaim || null}
           policyName={selectedEventForExplorer.policyName || selectedEventForExplorer.connectionId}
           proofId={selectedEventForExplorer.proofId}
           allowedFields={selectedEventForExplorer.allowedFields}

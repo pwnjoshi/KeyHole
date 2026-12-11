@@ -1,0 +1,61 @@
+services:
+  midnight-node:
+    image: midnightntwrk/midnight-node:2.1.101
+    container_name: keyhole-midnight-node
+    environment:
+      CFG_PRESET: dev
+      RUST_LOG: info
+    ports:
+      - "9944:9944"
+    volumes:
+      - midnight_node_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9944' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+    restart: unless-stopped
+
+  indexer-standalone:
+    image: midnightntwrk/indexer-standalone:4.4.101
+    container_name: keyhole-midnight-indexer
+    depends_on:
+      midnight-node:
+        condition: service_healthy
+    environment:
+      RUST_LOG: "indexer=info,chain_indexer=info,indexer_api=info,wallet_indexer=info"
+      APP__APPLICATION__NETWORK_ID: "undeployed"
+      APP__INFRA__NODE__URL: "ws://midnight-node:9944"
+      APP__INFRA__SECRET: "3031323334353637383961626364656630313233343536373839616263646566"
+      APP__INFRA__SPO_NODE__BLOCKFROST_ID: "placeholder-not-used-standalone"
+    ports:
+      - "8088:8088"
+    volumes:
+      - midnight_indexer_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8088' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+    restart: unless-stopped
+
+  proof-server:
+    image: midnightntwrk/proof-server:9.0.2
+    container_name: keyhole-midnight-proof-server
+    environment:
+      MIDNIGHT_PROOF_SERVER_VERBOSE: "true"
+    ports:
+      - "6300:6300"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/6300' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  midnight_node_data:
+  midnight_indexer_data:

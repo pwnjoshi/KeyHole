@@ -71,7 +71,7 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
-                <Link to="/circuit" className="hover:text-indigo-600 transition">Compact v0.34 ZKIR</Link>
+                <Link to="/circuit" className="hover:text-indigo-600 transition">Compact &gt;= 0.28.0 / Ledger 9</Link>
               </li>
               <li>
                 <Link to="/analytics" className="hover:text-indigo-600 transition">Breach Mitigation Metrics</Link>
@@ -132,9 +132,9 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="flex items-center space-x-3 font-mono text-[11px] text-slate-500">
-            <span>Compact Runtime v0.19.0</span>
+            <span>Compact Runtime v0.21.0</span>
             <span>·</span>
-            <span className="text-indigo-600 font-bold">Ledger v9.1.0-rc.3</span>
+            <span className="text-indigo-600 font-bold">Midnight Ledger 9</span>
           </div>
         </div>
       </div>

@@ -127,7 +127,7 @@ export const ComplianceCertificateModal: React.FC<ComplianceCertificateModalProp
         {isLoading || !certData ? (
           <div className="py-16 text-center text-xs text-slate-500 space-y-3">
             <div className="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="font-mono text-indigo-600 font-bold">Compiling Midnight Cardano Ledger commitments...</p>
+            <p className="font-mono text-indigo-600 font-bold">Aggregating Midnight Network ZK proof commitments...</p>
           </div>
         ) : (
           <div className="space-y-6 text-xs relative z-10">
@@ -138,7 +138,8 @@ export const ComplianceCertificateModal: React.FC<ComplianceCertificateModalProp
                 <span>SOC 2 · HIPAA § 164.312 · GDPR ART. 25</span>
               </div>
               <p className="text-xs sm:text-[13px] text-slate-200 leading-relaxed font-sans font-normal">
-                {certData.auditorAttestation}
+                {certData.auditorAttestation ||
+                  `This certificate attests that ${certData.compliantQueriesProved ?? 0} of ${certData.totalQueriesEvaluated ?? 0} evaluated agent actions (${certData.complianceRate ?? '100.00%'}) were settled with Midnight Network ZK proof commitments under ${certData.smartContract || 'keyhole-enforcer.compact'}, with ${certData.exfiltrationsBlocked ?? 0} policy-violating requests blocked prior to upstream execution.`}
               </p>
               <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] text-emerald-400 font-mono font-semibold">
                 <span>Mathematical Guarantee: response_fields ⊆ allowed_fields</span>
@@ -163,7 +164,7 @@ export const ComplianceCertificateModal: React.FC<ComplianceCertificateModalProp
               <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-center space-y-1">
                 <span className="text-[10px] text-rose-800 font-sans block uppercase font-semibold">Threats Blocked</span>
                 <span className="text-2xl font-black text-rose-700 font-mono">{certData.exfiltrationsBlocked}</span>
-                <span className="text-[10px] text-rose-600 block font-sans">403 Pre-Fetch Guard</span>
+                <span className="text-[10px] text-rose-600 block font-sans">403 Pre-Execution Gate</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center space-y-1">
@@ -222,7 +223,9 @@ export const ComplianceCertificateModal: React.FC<ComplianceCertificateModalProp
                 </div>
                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 space-y-0.5">
                   <span className="text-[10px] text-slate-400 font-sans block">Ledger State Commitment:</span>
-                  <span className="font-bold text-slate-800 truncate block">{certData.midnightLedgerCommitment.substring(0, 22)}...</span>
+                  <span className="font-bold text-slate-800 truncate block">
+                    {certData.midnightLedgerCommitment ? `${String(certData.midnightLedgerCommitment).substring(0, 22)}...` : 'Pending On-Chain Anchor'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -230,7 +233,7 @@ export const ComplianceCertificateModal: React.FC<ComplianceCertificateModalProp
             {/* Footer Action Buttons */}
             <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="text-[11px] text-slate-400 font-mono">
-                Issued: {new Date(certData.issuedAt).toLocaleString()} · Midnight Testnet Preview
+                Issued: {new Date(certData.issuedAt).toLocaleString()} · {certData.network || 'Midnight Devnet'}
               </div>
 
               <div className="flex items-center space-x-2.5 w-full sm:w-auto no-print">

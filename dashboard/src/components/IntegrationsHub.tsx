@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { buildAuthHeaders } from './authSession.ts';
 import {
   Mail,
   Calendar,
@@ -74,11 +75,8 @@ export const IntegrationsHub: React.FC = () => {
   const [isSavingCreds, setIsSavingCreds] = useState(false);
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
   const [copiedRedirect, setCopiedRedirect] = useState(false);
-  const [copiedKey, setCopiedKey] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
-
-  const apiKey = 'kh_live_9f8a2b3c4d5e6f7a8b9c0d1e2f3a4b5';
 
   const showSuccess = (msg: string) => {
     setSuccessToast(msg);
@@ -263,11 +261,12 @@ export const IntegrationsHub: React.FC = () => {
       { id: 'notion', body: { genericInput1: 'secret_demo_notion_integration_token_keyhole' } }
     ];
 
+    const authHeaders = await buildAuthHeaders(false);
     for (const item of sandboxItems) {
       try {
         await fetch(`/api/connectors/${item.id}/configure`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders,
           body: JSON.stringify(item.body)
         });
       } catch {}
@@ -294,9 +293,10 @@ export const IntegrationsHub: React.FC = () => {
       await handleDisconnectGoogle();
     } catch {}
     const list = ['m365', 'slack', 'github', 'postgres', 'salesforce', 'notion', 'custom_rest'];
+    const authHeaders = await buildAuthHeaders(false);
     for (const id of list) {
       try {
-        await fetch(`/api/connectors/${id}/disconnect`, { method: 'POST' });
+        await fetch(`/api/connectors/${id}/disconnect`, { method: 'POST', headers: authHeaders });
       } catch {}
     }
     setConnectedServices({});
@@ -332,9 +332,10 @@ export const IntegrationsHub: React.FC = () => {
     const keys = defaultKeys[serviceId] || { genericInput1: 'demo_key', genericInput2: 'demo_secret' };
 
     try {
+      const authHeaders = await buildAuthHeaders(false);
       const res = await fetch(`/api/connectors/${backendId}/configure`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           genericInput1: keys.genericInput1,
           genericInput2: keys.genericInput2,
@@ -356,15 +357,8 @@ export const IntegrationsHub: React.FC = () => {
       } else {
         setErrorMessage(data.error || 'Failed to connect sandbox mode.');
       }
-    } catch {
-      const updated = {
-        ...connectedServices,
-        [serviceId]: { connected: true, identifier: 'demo@sandbox.keyhole.sec', isLive: false }
-      };
-      setConnectedServices(updated);
-      localStorage.setItem('keyhole_connected_services', JSON.stringify(updated));
-      setSelectedServiceForModal(null);
-      showSuccess(`Connected ${selectedServiceForModal?.name} in Sandbox Mode!`);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Failed to reach Gateway to configure sandbox mode.');
     } finally {
       setIsSavingCreds(false);
     }
@@ -382,9 +376,10 @@ export const IntegrationsHub: React.FC = () => {
     if (serviceId === 'microsoft_365') backendId = 'm365';
 
     try {
+      const authHeaders = await buildAuthHeaders(false);
       const res = await fetch(`/api/connectors/${backendId}/configure`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           genericInput1: genericInput1.trim(),
           genericInput2: genericInput2.trim(),
@@ -428,7 +423,8 @@ export const IntegrationsHub: React.FC = () => {
     if (serviceId === 'microsoft_365') backendId = 'm365';
 
     try {
-      await fetch(`/api/connectors/${backendId}/disconnect`, { method: 'POST' });
+      const authHeaders = await buildAuthHeaders(false);
+      await fetch(`/api/connectors/${backendId}/disconnect`, { method: 'POST', headers: authHeaders });
     } catch {}
 
     const updated = { ...connectedServices };
@@ -438,15 +434,15 @@ export const IntegrationsHub: React.FC = () => {
     showSuccess(`Disconnected ${serviceId}. Service reset to unconfigured state.`);
   };
 
-  const handleConnectDemoGoogle = (email: string = 'joshipawan2021@gmail.com') => {
+  const handleConnectDemoGoogle = (email: string = 'sandbox-demo@enterprise.corp') => {
     const updated = {
       ...connectedServices,
-      google_workspace: { connected: true, identifier: email, isLive: true }
+      google_workspace: { connected: true, identifier: email, isLive: false }
     };
     setConnectedServices(updated);
     localStorage.setItem('keyhole_connected_services', JSON.stringify(updated));
     setSelectedServiceForModal(null);
-    showSuccess(`Connected Google Workspace account (${email})!`);
+    showSuccess(`Connected Google Workspace sandbox (${email})!`);
   };
 
   const handleSaveGoogleCredentials = async (e: React.FormEvent) => {
@@ -457,13 +453,10 @@ export const IntegrationsHub: React.FC = () => {
     const redirectUri = `${window.location.origin}/api/auth/google/callback`;
 
     try {
-      const token = localStorage.getItem('keyhole-jwt');
+      const authHeaders = await buildAuthHeaders(false);
       const res = await fetch('/api/auth/google/credentials', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
-        },
+        headers: authHeaders,
         body: JSON.stringify({
           clientId: clientIdInput.trim(),
           clientSecret: clientSecretInput.trim(),
@@ -475,12 +468,14 @@ export const IntegrationsHub: React.FC = () => {
       if (res.ok && data.success) {
         setHasClientCredentials(true);
         // Direct to Google OAuth
-        const urlRes = await fetch('/api/auth/google/url');
+        const urlRes = await fetch('/api/auth/google/url', {
+          headers: authHeaders
+        });
         const urlData = await urlRes.json();
-        if (urlData.url) {
+        if (urlRes.ok && urlData.url) {
           window.location.href = urlData.url;
         } else {
-          handleConnectDemoGoogle('joshipawan2021@gmail.com');
+          setErrorMessage(urlData.error || 'Google OAuth URL could not be generated. Please verify your OAuth credentials.');
         }
       } else {
         setErrorMessage(data.error || 'Failed to verify Google Cloud credentials.');
@@ -509,9 +504,10 @@ export const IntegrationsHub: React.FC = () => {
         } catch {}
       }
 
+      const authHeaders = await buildAuthHeaders(false);
       const res = await fetch('/api/nango/session', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
         body: JSON.stringify({
           email: userEmail,
           name: userEmail.split('@')[0],
@@ -519,7 +515,7 @@ export const IntegrationsHub: React.FC = () => {
         })
       });
       const data = await res.json();
-      if (data.success && data.connectLink) {
+      if (res.ok && data.success && data.connectLink) {
         const width = 600, height = 700;
         const left = window.screen.width / 2 - width / 2;
         const top = window.screen.height / 2 - height / 2;
@@ -533,12 +529,22 @@ export const IntegrationsHub: React.FC = () => {
           if (popup?.closed) {
             clearInterval(interval);
             try {
-              const syncRes = await fetch('/api/nango/sync', { method: 'POST' });
-              await syncRes.json();
-              await fetchStatus();
-              setSelectedServiceForModal(null);
-              showSuccess(`Successfully connected and synchronized via Nango!`);
-            } catch {}
+              const syncHeaders = await buildAuthHeaders(false);
+              const syncRes = await fetch('/api/nango/sync', {
+                method: 'POST',
+                headers: syncHeaders
+              });
+              const syncData = await syncRes.json().catch(() => ({}));
+              if (!syncRes.ok || !syncData.success) {
+                setErrorMessage(syncData.error || 'Failed to synchronize Nango connection.');
+              } else {
+                await fetchStatus();
+                setSelectedServiceForModal(null);
+                showSuccess(`Successfully connected and synchronized via Nango!`);
+              }
+            } catch (syncErr: any) {
+              setErrorMessage(syncErr?.message || 'Failed to synchronize Nango connection.');
+            }
             setIsConnectingNango(false);
           }
         }, 1500);
@@ -557,13 +563,10 @@ export const IntegrationsHub: React.FC = () => {
     setIsSavingServiceAccount(true);
     setErrorMessage(null);
     try {
-      const token = localStorage.getItem('keyhole-jwt');
+      const authHeaders = await buildAuthHeaders(false);
       const res = await fetch('/api/auth/google/service-account', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
-        },
+        headers: authHeaders,
         body: JSON.stringify({
           serviceAccountJson: serviceAccountJsonInput.trim(),
           delegatedEmail: delegatedEmailInput.trim()
@@ -592,12 +595,10 @@ export const IntegrationsHub: React.FC = () => {
 
   const handleDisconnectGoogle = async () => {
     try {
-      const token = localStorage.getItem('keyhole-jwt');
+      const authHeaders = await buildAuthHeaders(false);
       await fetch('/api/auth/google/disconnect', {
         method: 'POST',
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
-        }
+        headers: authHeaders
       });
       setGoogleStatus({ connected: false });
       handleDisconnectService('google_workspace');
@@ -944,7 +945,7 @@ export const IntegrationsHub: React.FC = () => {
                     <p className="text-[11px] text-slate-600 leading-relaxed">
                       Loads pre-configured simulated enterprise invoices (AWS Cloud, DigitalOcean, GitHub) under tenant{' '}
                       <span className="inline-block font-mono bg-white px-1.5 py-0.5 rounded-md text-emerald-900 font-medium border border-emerald-200 shadow-2xs">
-                        joshipawan2021@gmail.com
+                        sandbox-demo@enterprise.corp
                       </span>{' '}
                       for safe zero-knowledge policy testing.
                     </p>

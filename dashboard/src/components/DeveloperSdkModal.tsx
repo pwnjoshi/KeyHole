@@ -22,8 +22,8 @@ export const DeveloperSdkModal: React.FC<DeveloperSdkModalProps> = ({ onClose })
   const [selectedLang, setSelectedLang] = useState<'python' | 'typescript' | 'curl'>('python');
   const [copied, setCopied] = useState(false);
 
-  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://puvyfpwdq6.us-east-1.awsapprunner.com';
-  const effectiveGatewayUrl = currentOrigin.includes('localhost') ? 'http://localhost:4000' : currentOrigin;
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:4000';
+  const effectiveGatewayUrl = currentOrigin.includes('localhost') || currentOrigin.includes('127.0.0.1') ? 'http://127.0.0.1:4000' : currentOrigin;
 
   const pythonSnippet = `# Install: pip install keyhole-shield crewai langchain
 from keyhole import KeyholeShield
@@ -187,8 +187,8 @@ curl -X POST ${effectiveGatewayUrl}/api/agent/run \\
             <p className="text-slate-600 text-[11px]">Works seamlessly with OpenAI, Anthropic Claude, Gemini, and local Ollama models.</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 block">Sub-Second ZKIR</span>
-            <p className="text-slate-600 text-[11px]">Under 12ms cryptographic proof compilation on Midnight Cardano testnet.</p>
+            <span className="font-bold text-slate-900 block">Causal Midnight Gate</span>
+            <p className="text-slate-600 text-[11px]">Proofs settle via Midnight Proof Server &amp; Indexer before upstream execution.</p>
           </div>
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
             <span className="font-bold text-slate-900 block">Canary Defense</span>

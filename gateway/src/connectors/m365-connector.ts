@@ -20,6 +20,7 @@ export class M365Connector implements DataConnector {
   private configured = false;
   private liveApi = false;
   private clientId: string | null = null;
+  private accessToken: string | null = null;
   private identifier = 'admin@enterprise.onmicrosoft.com';
 
   public isConfigured(): boolean {
@@ -90,6 +91,7 @@ export class M365Connector implements DataConnector {
       this.configured = true;
       this.liveApi = true;
       this.clientId = rawClientId;
+      this.accessToken = data.access_token || null;
       this.identifier = `Microsoft Graph EA Tenant (${rawClientId.substring(0, 8)}...)`;
 
       return {
@@ -107,11 +109,48 @@ export class M365Connector implements DataConnector {
     this.configured = false;
     this.liveApi = false;
     this.clientId = null;
+    this.accessToken = null;
     this.identifier = 'Unconfigured';
   }
 
   public async fetch(params: FetchParams): Promise<RawRecord[]> {
     const max = params.maxResults || 5;
+
+    if (this.liveApi) {
+      if (!this.accessToken) {
+        const err: any = new Error('Live Microsoft 365 Graph access token is missing.');
+        err.statusCode = 502;
+        throw err;
+      }
+      const graphRes = await fetch(
+        `https://graph.microsoft.com/v1.0/messages?$top=${max}&$select=id,from,toRecipients,subject,receivedDateTime,hasAttachments,importance,bodyPreview,body`,
+        {
+          headers: {
+            Authorization: `Bearer ${this.accessToken}`,
+            Accept: 'application/json'
+          }
+        }
+      );
+      if (!graphRes.ok) {
+        const err: any = new Error(`Live Microsoft Graph fetch failed (${graphRes.status} ${graphRes.statusText})`);
+        err.statusCode = 502;
+        throw err;
+      }
+      const graphData: any = await graphRes.json();
+      return (graphData.value || []).map((msg: any) => ({
+        id: msg.id,
+        from: msg.from?.emailAddress?.address || '',
+        to_recipients: (msg.toRecipients || []).map((r: any) => r.emailAddress?.address).join(', '),
+        subject: msg.subject || '',
+        received_time: msg.receivedDateTime || new Date().toISOString(),
+        has_attachments: Boolean(msg.hasAttachments),
+        importance: msg.importance || 'normal',
+        body_preview: msg.bodyPreview || '',
+        full_body: msg.body?.content || '',
+        attachments: [],
+        m365_tokens: ''
+      }));
+    }
 
     // Realistic Microsoft 365 Outlook Sandbox Records
     const sampleM365Emails: RawRecord[] = [

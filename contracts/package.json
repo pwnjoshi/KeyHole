@@ -1,18 +1,56 @@
 {
-  "name": "keyhole-contracts",
-  "version": "1.0.0",
+  "name": "@keyhole/contracts",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Midnight Compact smart contracts and zero-knowledge circuit verification for Keyhole",
-  "main": "build/contract/index.js",
-  "types": "build/contract/index.d.ts",
+  "description": "Midnight Compact multi-circuit smart contracts and zero-knowledge proof client for Keyhole",
+  "main": "./build/src/proof-helper.js",
+  "types": "./build/src/proof-helper.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/src/proof-helper.d.ts",
+      "default": "./build/src/proof-helper.js"
+    },
+    "./field-masks": {
+      "types": "./build/shared/field-masks.d.ts",
+      "default": "./build/shared/field-masks.js"
+    },
+    "./contract": {
+      "types": "./build/contract/index.d.ts",
+      "default": "./build/contract/index.js"
+    }
+  },
   "scripts": {
-    "compile": "bash -c '~/.local/bin/compact compile scope-policy.compact build && ~/.local/bin/compact compile scope-policy-v2.compact build-v2'",
+    "compile:compact": "node -e \"const { execSync } = require('node:child_process'); const path = require('node:path'); const cwd = process.cwd(); if (process.platform === 'win32') { const wslCwd = '/mnt/' + cwd[0].toLowerCase() + cwd.slice(2).replace(/\\\\/g, '/'); const distro = process.env.KEYHOLE_WSL_DISTRO || 'Ubuntu-24.04'; const bin = process.env.COMPACT_BIN || '/root/.local/bin/compact'; execSync('wsl -d ' + distro + ' -u root -- ' + bin + ' compile ' + wslCwd + '/keyhole-enforcer.compact ' + wslCwd + '/build', { stdio: 'inherit' }); } else { const bin = process.env.COMPACT_BIN || 'compact'; execSync(bin + ' compile ' + path.join(cwd, 'keyhole-enforcer.compact') + ' ' + path.join(cwd, 'build'), { stdio: 'inherit' }); }\"",
+    "compile:ts": "tsc -p tsconfig.json",
+    "compile": "npm run compile:compact && npm run compile:ts",
     "build": "npm run compile",
-    "test": "tsx test-contract.ts"
+    "deploy:devnet": "tsx scripts/deploy-devnet.ts",
+    "test": "tsx test/circuits.test.ts",
+    "test:unit": "tsx test-contract.ts"
   },
   "dependencies": {
-    "@midnight-ntwrk/compact-runtime": "0.19.0",
-    "@noble/hashes": "^1.7.1"
+    "@midnight-ntwrk/compact-js": "3.0.2",
+    "@midnight-ntwrk/compact-runtime": "0.21.0",
+    "@midnight-ntwrk/midnight-js-contracts": "5.0.1",
+    "@midnight-ntwrk/midnight-js-http-client-proof-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-level-private-state-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-node-zk-config-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-protocol": "5.0.1",
+    "@midnight-ntwrk/midnight-js-types": "5.0.1",
+    "@midnight-ntwrk/midnight-js-utils": "5.0.1",
+    "@midnightntwrk/ledger-v9": "1.0.2",
+    "@midnightntwrk/wallet-sdk-abstractions": "3.0.0",
+    "@midnightntwrk/wallet-sdk-address-format": "4.0.1",
+    "@midnightntwrk/wallet-sdk-dust-wallet": "5.1.0",
+    "@midnightntwrk/wallet-sdk-facade": "5.0.1",
+    "@midnightntwrk/wallet-sdk-hd": "4.0.0",
+    "@midnightntwrk/wallet-sdk-shielded": "4.0.1",
+    "@midnightntwrk/wallet-sdk-unshielded-wallet": "4.0.1",
+    "@noble/hashes": "^1.7.1",
+    "dotenv": "^16.4.7",
+    "isomorphic-ws": "^5.0.0",
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",

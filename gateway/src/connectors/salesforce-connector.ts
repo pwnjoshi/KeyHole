@@ -20,6 +20,7 @@ export class SalesforceConnector implements DataConnector {
   private configured = false;
   private liveApi = false;
   private instanceUrl: string | null = null;
+  private accessToken: string | null = null;
   private identifier = 'enterprise-prod.my.salesforce.com';
 
   public isConfigured(): boolean {
@@ -78,6 +79,7 @@ export class SalesforceConnector implements DataConnector {
       this.configured = true;
       this.liveApi = true;
       this.instanceUrl = instanceUrl;
+      this.accessToken = token;
       this.identifier = `${instanceUrl} (Live SOQL Connected)`;
 
       return {
@@ -95,11 +97,47 @@ export class SalesforceConnector implements DataConnector {
     this.configured = false;
     this.liveApi = false;
     this.instanceUrl = null;
+    this.accessToken = null;
     this.identifier = 'Unconfigured';
   }
 
   public async fetch(params: FetchParams): Promise<RawRecord[]> {
-    const max = params.maxResults || 5;
+    const max = Math.max(1, Math.min(100, params.maxResults || 5));
+
+    if (this.liveApi) {
+      if (!this.instanceUrl || !this.accessToken) {
+        const err: any = new Error('Live Salesforce CRM token or instanceUrl is missing.');
+        err.statusCode = 502;
+        throw err;
+      }
+      const cleanHost = this.instanceUrl.replace(/^https?:\/\//, '');
+      const soql = encodeURIComponent(
+        `SELECT Id, Company, Status, CreatedDate, FirstName, LastName, Email, AnnualRevenue FROM Lead ORDER BY CreatedDate DESC LIMIT ${max}`
+      );
+      const sfRes = await fetch(`https://${cleanHost}/services/data/v58.0/query?q=${soql}`, {
+        headers: { Authorization: `Bearer ${this.accessToken}`, Accept: 'application/json' }
+      });
+      if (!sfRes.ok) {
+        const err: any = new Error(`Live Salesforce SOQL fetch failed (${sfRes.status} ${sfRes.statusText})`);
+        err.statusCode = 502;
+        throw err;
+      }
+      const sfData: any = await sfRes.json();
+      return (sfData.records || []).map((lead: any) => ({
+        id: lead.Id,
+        lead_id: lead.Id,
+        company: lead.Company || '',
+        status: lead.Status || '',
+        created_date: lead.CreatedDate || new Date().toISOString(),
+        first_name: lead.FirstName || '',
+        last_name: lead.LastName || '',
+        email_domain: lead.Email ? `@${String(lead.Email).split('@')[1] || ''}` : '',
+        revenue: lead.AnnualRevenue ? String(lead.AnnualRevenue) : '',
+        contract_value: '',
+        ssn_tax_id: '',
+        notes: ''
+      }));
+    }
 
     const sampleLeads: RawRecord[] = [
       {

@@ -62,10 +62,11 @@ export class GCalConnector implements DataConnector {
         meet_link: ev.hangoutLink || ''
       }));
 
-      return records.length > 0 ? records : this.getSandboxRecords(params);
+      return records;
     } catch (e: any) {
-      console.warn('[GCalConnector] Live fetch failed, using sandbox records:', e.message);
-      return this.getSandboxRecords(params);
+      const liveErr: any = new Error(`Live Google Calendar API fetch failed: ${e.message}`);
+      liveErr.statusCode = 502;
+      throw liveErr;
     }
   }
 

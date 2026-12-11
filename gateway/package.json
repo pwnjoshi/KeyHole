@@ -1,18 +1,27 @@
 {
   "name": "keyhole-gateway",
-  "version": "1.0.0",
-  "description": "Zero-Knowledge Policy Enforcement Gateway for AI Agents",
+  "version": "2.0.0",
+  "description": "Causal Zero-Knowledge Policy Enforcement Gateway for AI Agents on Midnight",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "tsx src/index.ts",
-    "test": "tsx test/policy-engine.test.ts",
+    "start": "node dist/index.js",
+    "test": "tsx test/policy-engine.test.ts && tsx test/adversarial.test.ts",
+    "test:unit": "tsx test/policy-engine.test.ts",
+    "test:adversarial": "tsx test/adversarial.test.ts",
     "auth:gmail": "tsx src/scripts/auth-gmail.ts"
   },
   "dependencies": {
-    "@midnight-ntwrk/compact-runtime": "0.19.0",
+    "@keyhole/contracts": "*",
+    "@midnight-ntwrk/compact-runtime": "0.21.0",
+    "@midnight-ntwrk/midnight-js-contracts": "5.0.1",
+    "@midnight-ntwrk/midnight-js-http-client-proof-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-level-private-state-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-node-zk-config-provider": "5.0.1",
+    "@midnight-ntwrk/midnight-js-types": "5.0.1",
     "@noble/hashes": "^1.7.1",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
@@ -26,7 +35,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^22.13.0",
+    "@types/node": "^24.1.0",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   }

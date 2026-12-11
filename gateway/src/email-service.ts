@@ -9,13 +9,16 @@ export class EmailService {
   private fromEmail: string = 'Keyhole Security <onboarding@resend.dev>';
 
   constructor() {
-    this.resendApiKey = process.env.RESEND_API_KEY || null;
+    this.resendApiKey = (process.env.RESEND_API_KEY || '').trim() || null;
     if (process.env.RESEND_FROM_EMAIL) {
       this.fromEmail = process.env.RESEND_FROM_EMAIL;
     }
   }
 
   public isConfigured(): boolean {
+    if (process.env.NODE_ENV === 'test') {
+      return false;
+    }
     return !!this.resendApiKey && this.resendApiKey.startsWith('re_');
   }
 
@@ -25,8 +28,8 @@ export class EmailService {
   public async sendEmail(opts: SendEmailOptions): Promise<{ success: boolean; id?: string; error?: string }> {
     console.log(`[EmailService] Dispatching email to: ${opts.to} | Subject: ${opts.subject}`);
 
-    if (!this.resendApiKey) {
-      console.log(`[EmailService Notice] RESEND_API_KEY is not set. Simulating instant email delivery for: ${opts.subject}`);
+    if (process.env.NODE_ENV === 'test' || !this.resendApiKey) {
+      console.log(`[EmailService Notice] RESEND_API_KEY is not set or test mode active. Simulating instant email delivery for: ${opts.subject}`);
       return {
         success: true,
         id: 'sim_' + Date.now().toString(36)

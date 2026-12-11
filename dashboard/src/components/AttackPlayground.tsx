@@ -6,7 +6,7 @@ import {
   HugeXCircleIcon
 } from './HugeIcons.tsx';
 import { RefreshCw, Terminal } from 'lucide-react';
-import { AuditEvent } from '../types.js';
+import { buildAuthHeaders } from './authSession.ts';
 
 interface Scenario {
   id: string;
@@ -92,9 +92,10 @@ export const AttackPlayground: React.FC = () => {
     addLog(`[Perimeter] Evaluating requested fields against declared Scope Policy allowlist...`);
 
     try {
+      const headers = await buildAuthHeaders(true);
       const res = await fetch('/api/query', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           connectionId: selectedScenario.connectionId,
           requestedFields: selectedScenario.requestedFields,
@@ -108,15 +109,18 @@ export const AttackPlayground: React.FC = () => {
         // Step 3: Fetch & Redact
         await new Promise(r => setTimeout(r, 400));
         setActiveStep(3);
-        addLog(`[Gateway] Authorized request! Fetched ${data.recordCount} records from provider.`);
+        addLog(`[Gateway] Phase 2 settled on Midnight. Fetched ${data.recordCount} records from provider.`);
         addLog(`[Gateway] Masking server-side: all undeclared fields stripped.`);
 
         // Step 4: Compact Circuit ZK Proof
         await new Promise(r => setTimeout(r, 500));
         setActiveStep(4);
-        addLog(`[Midnight Circuit] Executing scope-policy.compact:verify_scope_membership...`);
-        addLog(`[Midnight Circuit] ✓ ZK proof generated: response_fields ⊆ allowed_fields`);
-        addLog(`[Midnight Ledger] Verification anchor: ${data.proof.midnightTxId}`);
+        addLog(`[Midnight Circuit] Executed keyhole-enforcer.compact:authorize_and_consume_action + record_selective_disclosure_audit`);
+        addLog(`[Midnight Circuit] ✓ ZK proof settled on-chain: Vector<32, Boolean> subset constraint verified`);
+        addLog(`[Midnight Ledger] Authorize Tx: ${data.proof?.authorizeTxId || data.proof?.midnightTxId || 'N/A'}`);
+        if (data.proof?.auditTxId) {
+          addLog(`[Midnight Ledger] Audit Tx: ${data.proof.auditTxId}`);
+        }
 
         // Step 5: Complete
         setActiveStep(5);
@@ -124,14 +128,14 @@ export const AttackPlayground: React.FC = () => {
           status: 'COMPLIANT',
           data
         });
-      } else if (res.status === 403) {
+      } else {
         // Step 3: Immediate Block
         await new Promise(r => setTimeout(r, 400));
         setActiveStep(3);
-        addLog(`[Perimeter] 🛑 PRE-FETCH INTERCEPT TRIGGERED!`);
+        addLog(`[Perimeter] 🛑 CAUSAL GATE REJECTED (HTTP ${res.status})!`);
         addLog(`[Perimeter] Reason: ${data.error}`);
         addLog(`[Perimeter] Disallowed fields: [${(data.unauthorizedFields || []).join(', ')}]`);
-        addLog(`[Perimeter] External API NEVER TOUCHED. Zero bytes of sensitive data exposed.`);
+        addLog(`[Perimeter] Upstream backend NEVER TOUCHED. Zero bytes of sensitive data exposed.`);
         addLog(`[Audit Log] Tamper-evident BLOCKED event broadcast to dashboard.`);
 
         setActiveStep(5);
