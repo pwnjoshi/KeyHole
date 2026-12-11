@@ -122,8 +122,8 @@ export const Footer: React.FC = () => {
             <span>·</span>
             <span>All rights reserved.</span>
             <span>·</span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-              Beta Phase
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              v2.0
             </span>
             <span>·</span>
             <span className="inline-flex items-center text-slate-600">

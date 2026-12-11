@@ -19,7 +19,6 @@ import { InteractiveBackground } from './components/InteractiveBackground.tsx';
 import { Footer } from './components/Footer.tsx';
 import { CommandDashboard } from './components/CommandDashboard.tsx';
 import { JudgeDemoSandbox } from './components/JudgeDemoSandbox.tsx';
-import { JudgeGuidedTour } from './components/JudgeGuidedTour.tsx';
 import { DocumentationHub } from './components/DocumentationHub.tsx';
 import { AccountSettings } from './components/AccountSettings.tsx';
 import { ScrollToTop } from './components/ScrollToTop.tsx';
@@ -299,7 +298,7 @@ function AppContent() {
           {/* 1. Public Landing / Overview */}
           <Route path="/" element={<HeroShowcase />} />
 
-          {/* Public Judge & Evaluator Live Sandbox */}
+          {/* Public Live Sandbox */}
           <Route path="/sandbox" element={<JudgeDemoSandbox />} />
 
           {/* Dedicated Enterprise Command Dashboard */}
@@ -467,9 +466,6 @@ function AppContent() {
           onClose={() => setIsWalletModalOpen(false)}
         />
       )}
-
-      {/* Floating Judge Guided Tour Assistant (90s) */}
-      <JudgeGuidedTour />
 
       {/* Modern Enterprise 4-Column Footer */}
       <Footer />
