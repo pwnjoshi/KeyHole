@@ -103,13 +103,13 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
         <div className="space-y-2 max-w-xl z-10">
           <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[11px] font-mono text-indigo-300">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span>Causal Control Plane · Midnight Ledger v9</span>
+            <span>Causal Control Plane · Zero-Knowledge Enforcer</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {currentUser?.name || 'Security Officer'}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-            Enforcing field-level perimeters across <strong className="text-white">{policies.length} active agent policies</strong> with two-phase Midnight Compact verification.
+            Enforcing field-level perimeters across <strong className="text-white">{policies.length} active agent policies</strong> with two-phase zero-knowledge verification.
           </p>
         </div>
 
@@ -176,7 +176,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
           <div className="text-2xl font-bold text-emerald-600 font-mono">
             0 Bytes
           </div>
-          <p className="text-[11px] text-slate-400">Verified via Midnight Compact</p>
+          <p className="text-[11px] text-slate-400">Cryptographically verified</p>
         </div>
       </div>
 
@@ -185,7 +185,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
         <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
           <div className="space-y-1 font-mono">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-indigo-400 font-bold uppercase">Midnight Contract:</span>
+              <span className="text-indigo-400 font-bold uppercase">ZK Enforcer Contract:</span>
               <span className="text-slate-200 break-all">{contractState.contractAddress || 'Not deployed'}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
@@ -232,7 +232,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
                 AI Agent Execution Studio
               </h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Dispatch live prompts to GPT-4o & Claude and watch Keyhole enforce scope bounds with Midnight ZK proofs.
+                Dispatch live prompts and watch Keyhole enforce strict scope bounds with zero-knowledge proofs.
               </p>
             </div>
           </div>

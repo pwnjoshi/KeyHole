@@ -93,7 +93,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 Keyhole
               </span>
               <span className="text-[9px] font-mono text-slate-500 font-bold uppercase tracking-wider bg-slate-100 px-1 py-0.5 rounded border border-slate-200">
-                Midnight
+                ZK v2
               </span>
             </div>
           </Link>
@@ -200,7 +200,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             {currentUser && (
               <button
                 onClick={onConnectWallet}
-                title="Midnight Cardano Lace Wallet"
+                title="Connect ZK Wallet"
                 className={`hidden sm:flex px-3 py-1.5 rounded-lg text-xs font-semibold transition items-center space-x-1.5 min-h-[36px] ${
                   walletAddress
                     ? 'bg-slate-50 text-indigo-600 border border-slate-200 hover:bg-slate-100'
@@ -301,7 +301,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                       }`}
                     >
                       <HugeWalletIcon size={15} />
-                      <span>{walletAddress ? `Connected: ${walletAddress.substring(0, 8)}...` : 'Connect Midnight Lace Wallet'}</span>
+                      <span>{walletAddress ? `Connected: ${walletAddress.substring(0, 8)}...` : 'Connect ZK Wallet'}</span>
                     </button>
                   </>
                 ) : (

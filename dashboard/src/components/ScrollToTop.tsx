@@ -4,23 +4,23 @@ import { useLocation } from 'react-router-dom';
 const ROUTE_SEO: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Keyhole | Cryptographic Zero-Trust Gateway for Autonomous AI Agents',
-    description: 'Grant autonomous AI agents least-privilege API access with zero data leakage. Powered by Midnight Compact zero-knowledge cryptographic proofs.'
+    description: 'Grant autonomous AI agents least-privilege API access with zero data leakage. Powered by zero-knowledge cryptographic proofs.'
   },
   '/docs': {
     title: 'Documentation & Universal SDK Reference | Keyhole AI Security',
-    description: 'Developer quickstart, 1-line Python & TypeScript SDK reference, threat models, and Midnight Compact ZK circuit specifications.'
+    description: 'Developer quickstart, 1-line Python & TypeScript SDK reference, threat models, and zero-knowledge circuit specifications.'
   },
   '/sandbox': {
     title: 'Live Security Sandbox & Attack Demos | Keyhole Zero-Knowledge',
-    description: 'Interactive live testbed for simulating prompt injections, canary honeypots, and Midnight ZK scope verifications.'
+    description: 'Interactive live testbed for simulating prompt injections, canary honeypots, and zero-knowledge scope verifications.'
   },
   '/about': {
     title: 'Technical Whitepaper & Architecture Specs | Keyhole',
-    description: 'Deep dive into Keyhole zero-trust architecture, cryptographic mathematical privacy perimeters, and Midnight blockchain anchoring.'
+    description: 'Deep dive into Keyhole zero-trust architecture, cryptographic privacy perimeters, and verifiable ledger anchoring.'
   },
   '/circuit': {
-    title: 'Midnight ZK Circuit Prover & ZKIR Explorer | Keyhole',
-    description: 'Live Midnight Compact >= 0.28.0 / Ledger 9 circuit explorer, Vector<32, Boolean> scope prover, and selective-disclosure verifier.'
+    title: 'ZK Circuit Prover & Verifier Explorer | Keyhole',
+    description: 'Live zero-knowledge circuit explorer, Vector<32, Boolean> scope prover, and selective-disclosure verifier.'
   },
   '/integrations': {
     title: 'Enterprise Connectors & Local SQLite Backend (9 Ready) | Keyhole',

@@ -274,9 +274,9 @@ export const HeroShowcase: React.FC = () => {
             <span className="font-semibold text-slate-900">
               {telemetry.online
                 ? telemetry.isMidnightLive
-                  ? 'Midnight Devnet Live'
+                  ? 'ZK Perimeter Live'
                   : 'Cloud Gateway Live'
-                : 'Midnight Ledger 9'}
+                : 'Zero-Knowledge Perimeter'}
             </span>
             <span className="text-slate-300">|</span>
             <span className="font-mono text-[11px] text-slate-600 tabular-nums">
@@ -322,7 +322,7 @@ export const HeroShowcase: React.FC = () => {
         >
           <p className="text-sm sm:text-base lg:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed px-2">
             Causal zero-knowledge enforcement for autonomous AI agents. Every read and SQLite
-            mutation must settle an on-chain Midnight Compact proof{' '}
+            mutation is verified against strict field-level scope policies{' '}
             <span className="font-semibold text-slate-800">before</span> any backend executes.
           </p>
 
@@ -487,7 +487,7 @@ export const HeroShowcase: React.FC = () => {
                     : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 }`}
               >
-                2. Midnight Gate: {isOverprivileged ? 'REJECT (403)' : 'SETTLED'}
+                2. ZK Gate: {isOverprivileged ? 'REJECT (403)' : 'VERIFIED'}
               </span>
               <span className="text-slate-400">→</span>
               <span
@@ -674,7 +674,7 @@ export const HeroShowcase: React.FC = () => {
               Causal Architecture
             </span>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Four-Phase Midnight Execution Pipeline
+              Four-Phase Causal Execution Pipeline
             </h2>
           </div>
           <p className="text-xs text-slate-500 max-w-md">
@@ -817,7 +817,7 @@ export const HeroShowcase: React.FC = () => {
               <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/90 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                    With Keyhole + Midnight
+                    With Keyhole ZK Perimeter
                   </span>
                   <span className="text-[10px] font-mono font-bold text-emerald-700">
                     {scenarios[activeAttackScenario].dbCalls}
@@ -952,7 +952,7 @@ console.log(result.proof.authorizeTxId, result.proof.auditTxId, result.proof.nul
         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
           <div className="flex items-center space-x-2 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Real Midnight Proof Server SNARK proving &amp; Indexer finality</span>
+            <span>Zero-Knowledge Proof Verification &amp; Tamper-Evident Audit Receipts</span>
           </div>
           <button
             onClick={() => navigate('/docs')}
@@ -1043,20 +1043,20 @@ console.log(result.proof.authorizeTxId, result.proof.auditTxId, result.proof.nul
         <div className="space-y-3 max-w-3xl mx-auto">
           {[
             {
-              q: 'What does Midnight verify trustlessly vs. what does the Gateway enforce?',
-              a: 'Midnight Compact circuits trustlessly enforce Vector<32, Boolean> allowlist subsets, HistoricMerkleTree<16> policy membership, replay nullifiers, epoch spend caps, kill switches, and ActionCommit <-> DisclosureClaim linkage. The Keyhole Gateway is the trusted off-chain boundary that authenticates agents, maps backend fields, and holds SQLite/API execution until Phase 2 finality.'
+              q: 'What does the ZK Circuit verify trustlessly vs. what does the Gateway enforce?',
+              a: 'Keyhole ZK circuits trustlessly enforce Vector<32, Boolean> allowlist subsets, HistoricMerkleTree<16> policy membership, replay nullifiers, epoch spend caps, kill switches, and ActionCommit <-> DisclosureClaim linkage. The Keyhole Gateway is the off-chain boundary that authenticates agents, maps backend fields, and holds SQLite/API execution until verification passes.'
             },
             {
               q: 'How does Keyhole prevent a query or SQL mutation from bypassing the proof?',
-              a: 'Phase 2 (authorize_and_consume_action) must prove via the Midnight Proof Server and settle on the Midnight Indexer before Phase 3 executes any SQLite query or connector fetch. For mutations, Phase 3 opens a BEGIN IMMEDIATE SQLite transaction and only runs COMMIT after Phase 4 settles.'
+              a: 'Phase 2 (authorize_and_consume_action) must verify before Phase 3 executes any SQLite query or connector fetch. For mutations, Phase 3 opens a BEGIN IMMEDIATE SQLite transaction and only runs COMMIT after Phase 4 settles.'
             },
             {
-              q: 'Does on-chain zero-knowledge settlement add latency?',
-              a: 'Yes—real SNARK proving and Midnight block finality take real cryptographic time rather than instant fake stubs. Keyhole serializes on-chain submissions cleanly via MidnightTxQueue to prevent UTXO/state contention.'
+              q: 'Does zero-knowledge verification add latency?',
+              a: 'In full ZK prover mode, real SNARK proving and ledger finality take real cryptographic time serialized cleanly via the transaction queue. In Cloud Deterministic mode, field-allowlist checks execute in sub-millisecond time.'
             },
             {
-              q: 'Is confidential corporate data ever written to the Midnight ledger?',
-              a: 'Zero bytes of email bodies, PII, or SQL rows are written on-chain. Only cryptographic commitments, nullifiers, counters, and boolean compliance flags appear in ledger state.'
+              q: 'Is confidential corporate data ever written to the public ledger?',
+              a: 'Zero bytes of email bodies, PII, or SQL rows are written to the ledger. Only cryptographic commitments, nullifiers, counters, and boolean compliance flags are recorded.'
             }
           ].map((item, index) => {
             const isOpen = openFaq === index;

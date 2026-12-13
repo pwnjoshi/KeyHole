@@ -25,18 +25,18 @@ export const Footer: React.FC = () => {
                   Keyhole
                 </span>
                 <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                  Midnight
+                  ZK v2
                 </span>
               </div>
             </Link>
 
             <p className="text-xs text-slate-600 leading-relaxed max-w-sm">
-              Your AI agent gets a keyhole, not the whole room — and Midnight Compact zero-knowledge proofs guarantee it never saw confidential data outside that perimeter.
+              Your AI agent gets a keyhole, not the whole room — and zero-knowledge proofs guarantee it never saw confidential data outside that perimeter.
             </p>
 
             <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-700">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>Enterprise Zero-Knowledge Perimeter · Verified on Midnight Network</span>
+              <span>Enterprise Zero-Knowledge Perimeter · Cryptographically Verified</span>
             </div>
           </div>
 
@@ -134,7 +134,7 @@ export const Footer: React.FC = () => {
           <div className="flex items-center space-x-3 font-mono text-[11px] text-slate-500">
             <span>Compact Runtime v0.21.0</span>
             <span>·</span>
-            <span className="text-indigo-600 font-bold">Midnight Ledger 9</span>
+            <span className="text-indigo-600 font-bold">Zero-Knowledge Enforcer</span>
           </div>
         </div>
       </div>

@@ -43,7 +43,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ isLoading }) => {
             Keyhole
           </span>
           <span className="text-[10px] font-mono text-slate-600 font-semibold bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-            Midnight ZK
+            Zero-Knowledge Perimeter
           </span>
         </div>
       </div>
