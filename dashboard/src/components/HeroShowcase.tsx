@@ -24,6 +24,7 @@ import {
 
 interface LiveChainTelemetry {
   online: boolean;
+  isMidnightLive?: boolean;
   blockHeight?: number;
   contractAddress?: string;
   currentEpoch?: string;
@@ -63,10 +64,12 @@ export const HeroShowcase: React.FC = () => {
     ]).then(([health, state]) => {
       if (cancelled) return;
       if (health?.status === 'healthy' || state?.success) {
+        const contractAddr = state?.contractAddress ?? health?.contractAddress ?? undefined;
         setTelemetry({
           online: true,
-          blockHeight: health?.midnightHealth?.blockHeight ?? state?.blockHeight,
-          contractAddress: state?.contractAddress ?? health?.contractAddress,
+          isMidnightLive: Boolean(contractAddr),
+          blockHeight: health?.midnightHealth?.blockHeight ?? state?.blockHeight ?? undefined,
+          contractAddress: contractAddr,
           currentEpoch: state?.ledgerState?.current_epoch?.toString(),
           verificationCount: Number(state?.ledgerState?.verification_counter ?? 0)
         });
@@ -269,12 +272,18 @@ export const HeroShowcase: React.FC = () => {
               }`}
             />
             <span className="font-semibold text-slate-900">
-              {telemetry.online ? 'Midnight Devnet Live' : 'Midnight Ledger 9'}
+              {telemetry.online
+                ? telemetry.isMidnightLive
+                  ? 'Midnight Devnet Live'
+                  : 'Cloud Gateway Live'
+                : 'Midnight Ledger 9'}
             </span>
             <span className="text-slate-300">|</span>
             <span className="font-mono text-[11px] text-slate-600 tabular-nums">
               {telemetry.online && telemetry.blockHeight
                 ? `Block #${telemetry.blockHeight} · 8 Circuits Active`
+                : telemetry.online
+                ? 'Deterministic Field Perimeter'
                 : '8-Circuit Causal ZK Enforcer'}
             </span>
             {telemetry.online && telemetry.contractAddress && (
