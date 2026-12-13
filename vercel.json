@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run build --prefix dashboard",
+  "buildCommand": "npm install --no-save @rollup/rollup-linux-x64-gnu --prefix dashboard && npm run build --prefix dashboard",
   "outputDirectory": "dashboard/dist",
   "rewrites": [
     {
