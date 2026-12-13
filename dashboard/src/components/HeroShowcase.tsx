@@ -263,32 +263,34 @@ export const HeroShowcase: React.FC = () => {
     <div className="space-y-14 sm:space-y-20 py-2 sm:py-6 relative animate-entrance">
       {/* 1. Editorial Hero Section */}
       <section className="relative text-center max-w-4xl mx-auto space-y-6 pt-4 sm:pt-8 px-2 sm:px-0 select-text">
-        {/* Live Devnet / Architecture Status Pill */}
-        <div className={`inline-block ${isMounted ? 'animate-hero-badge' : 'opacity-0'}`}>
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 text-slate-700 text-xs font-medium shadow-subtle">
+        {/* Refined Status Pill */}
+        <div className={`inline-block max-w-full ${isMounted ? 'animate-hero-badge' : 'opacity-0'}`}>
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/[0.03] border border-slate-200/90 backdrop-blur-xs text-slate-700 text-[11px] sm:text-xs font-medium shadow-subtle">
             <span
-              className={`w-2 h-2 rounded-full ${
-                telemetry.online ? 'bg-emerald-500 animate-pulse' : 'bg-indigo-600'
+              className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                telemetry.online
+                  ? 'bg-emerald-500 ring-4 ring-emerald-500/15'
+                  : 'bg-indigo-600 ring-4 ring-indigo-500/15'
               }`}
             />
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-slate-900 whitespace-nowrap">
               {telemetry.online
                 ? telemetry.isMidnightLive
                   ? 'ZK Perimeter Live'
                   : 'Cloud Gateway Live'
                 : 'Zero-Knowledge Perimeter'}
             </span>
-            <span className="text-slate-300">|</span>
-            <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+            <span className="text-slate-300">/</span>
+            <span className="font-mono text-[10px] sm:text-[11px] text-slate-600 tabular-nums truncate">
               {telemetry.online && telemetry.blockHeight
-                ? `Block #${telemetry.blockHeight} · 8 Circuits Active`
+                ? `Block #${telemetry.blockHeight} · 8 Circuits`
                 : telemetry.online
                 ? 'Deterministic Field Perimeter'
-                : '8-Circuit Causal ZK Enforcer'}
+                : '8-Circuit Causal Enforcer'}
             </span>
             {telemetry.online && telemetry.contractAddress && (
               <>
-                <span className="text-slate-300 hidden sm:inline">|</span>
+                <span className="text-slate-300 hidden sm:inline">/</span>
                 <span className="font-mono text-[11px] text-indigo-600 hidden sm:inline">
                   {telemetry.contractAddress.slice(0, 8)}...{telemetry.contractAddress.slice(-6)}
                 </span>
@@ -299,7 +301,7 @@ export const HeroShowcase: React.FC = () => {
 
         {/* Primary Headline */}
         <h1
-          className={`text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.08] will-change-transform ${
+          className={`text-[1.95rem] sm:text-5xl lg:text-[3.75rem] font-extrabold text-slate-900 tracking-[-0.03em] leading-[1.12] sm:leading-[1.08] px-1 sm:px-0 will-change-transform ${
             isMounted ? 'animate-hero-title' : 'opacity-0'
           }`}
         >
@@ -308,13 +310,13 @@ export const HeroShowcase: React.FC = () => {
             keyhole
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-1 h-2.5 bg-indigo-100/80 -z-10 rounded-sm"
+              className="absolute inset-x-0 bottom-0.5 sm:bottom-1 h-2 sm:h-2.5 bg-indigo-100/80 -z-10 rounded-sm"
             />
           </span>
           , not the whole room.
         </h1>
 
-        {/* Subtitle & CTAs */}
+        {/* Subtitle & 2 Primary CTAs */}
         <div
           className={`space-y-6 pt-1 will-change-transform ${
             isMounted ? 'animate-hero-sub' : 'opacity-0'
@@ -326,7 +328,7 @@ export const HeroShowcase: React.FC = () => {
             <span className="font-semibold text-slate-800">before</span> any backend executes.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1 max-w-md sm:max-w-none mx-auto px-4 sm:px-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1 max-w-sm sm:max-w-none mx-auto px-2 sm:px-0">
             <button
               onClick={() => navigate('/sandbox')}
               className="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center space-x-2 transition hover:-translate-y-0.5 min-h-[44px]"
@@ -336,30 +338,22 @@ export const HeroShowcase: React.FC = () => {
             </button>
 
             <button
-              onClick={() => navigate('/circuit')}
+              onClick={() => navigate('/about')}
               className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs sm:text-sm border border-slate-200/90 flex items-center justify-center space-x-2 transition shadow-subtle hover:-translate-y-0.5 min-h-[44px]"
             >
-              <HugeCpuIcon size={16} className="text-indigo-600" />
-              <span>Inspect 8 Compact Circuits</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/about')}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-transparent hover:bg-slate-100/80 text-slate-600 hover:text-slate-900 font-semibold text-xs sm:text-sm flex items-center justify-center space-x-1.5 transition min-h-[44px]"
-            >
               <span>Architecture &amp; Trust Boundaries</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
             </button>
           </div>
 
-          {/* Crisp Capability Strip */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-mono text-slate-500">
+          {/* Crisp Capability Strip (2x2 on mobile, inline on sm+) */}
+          <div className="pt-2 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-slate-500 max-w-sm sm:max-w-none mx-auto">
             <span>Compact 0.36.1</span>
-            <span className="text-slate-300">/</span>
-            <span>Vector&lt;32, Boolean&gt; Subset</span>
-            <span className="text-slate-300">/</span>
+            <span className="text-slate-300 hidden sm:inline">/</span>
+            <span>Vector&lt;32, Boolean&gt;</span>
+            <span className="text-slate-300 hidden sm:inline">/</span>
             <span>HistoricMerkleTree&lt;16&gt;</span>
-            <span className="text-slate-300">/</span>
+            <span className="text-slate-300 hidden sm:inline">/</span>
             <span>Node 24 WAL Rollback</span>
           </div>
         </div>
@@ -390,10 +384,10 @@ export const HeroShowcase: React.FC = () => {
 
             {/* Segmented Mode Toggle + Aperture Slider */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200 text-xs font-semibold">
+              <div className="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200 text-xs font-semibold w-full sm:w-auto">
                 <button
                   onClick={() => setApertureSize(25)}
-                  className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
+                  className={`flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
                     !isOverprivileged
                       ? 'bg-white text-slate-900 shadow-subtle font-bold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -404,7 +398,7 @@ export const HeroShowcase: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setApertureSize(100)}
-                  className={`px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
+                  className={`flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5 ${
                     isOverprivileged
                       ? 'bg-rose-600 text-white shadow-subtle font-bold'
                       : 'text-slate-600 hover:text-slate-900'
@@ -514,10 +508,10 @@ export const HeroShowcase: React.FC = () => {
         </div>
 
         {/* Dual-Panel Inspector */}
-        <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <div className="p-4 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
           {/* Left (7 cols): Payload Field Inspector */}
           <div
-            className={`lg:col-span-7 p-4 sm:p-5 rounded-xl border transition-colors duration-200 flex flex-col justify-between ${
+            className={`lg:col-span-7 min-w-0 p-4 sm:p-5 rounded-xl border transition-colors duration-200 flex flex-col justify-between ${
               isOverprivileged
                 ? 'bg-rose-50/40 border-rose-200'
                 : 'bg-slate-50/70 border-slate-200'
@@ -590,7 +584,7 @@ export const HeroShowcase: React.FC = () => {
           </div>
 
           {/* Right (5 cols): Dark Cryptographic Circuit Terminal */}
-          <div className="lg:col-span-5 p-4 sm:p-5 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 shadow-terminal flex flex-col justify-between space-y-4">
+          <div className="lg:col-span-5 min-w-0 p-4 sm:p-5 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 shadow-terminal flex flex-col justify-between space-y-4">
             <div className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
@@ -693,7 +687,7 @@ export const HeroShowcase: React.FC = () => {
             {
               step: '02',
               title: 'Pre-Execution ZK Gate',
-              desc: 'authorize_and_consume_action settles on Midnight—checking Merkle membership, bitmask subset, nullifier, budget, and kill switch.',
+              desc: 'authorize_and_consume_action verifies Merkle membership, bitmask subset, nullifier, budget, and kill switch before execution.',
               accent: 'border-t-indigo-600'
             },
             {
@@ -746,8 +740,8 @@ export const HeroShowcase: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Scenario List */}
-          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200/80 bg-slate-50/50 p-3 space-y-1.5">
+          {/* Left Scenario List (horizontal scroll on mobile, vertical list on desktop) */}
+          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200/80 bg-slate-50/50 p-3 flex lg:flex-col overflow-x-auto lg:overflow-visible gap-2 lg:gap-0 lg:space-y-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {(['injection', 'm365_leak', 'slack_dm', 'db_credit_card', 'compliant'] as const).map(
               (key) => {
                 const s = scenarios[key];
@@ -756,7 +750,7 @@ export const HeroShowcase: React.FC = () => {
                   <button
                     key={key}
                     onClick={() => setActiveAttackScenario(key)}
-                    className={`w-full text-left p-3 rounded-xl transition flex items-center justify-between gap-2 border ${
+                    className={`flex-shrink-0 lg:w-full text-left p-3 rounded-xl transition flex items-center justify-between gap-3 border ${
                       active
                         ? 'bg-white border-slate-200 shadow-subtle'
                         : 'border-transparent hover:bg-white/60 text-slate-600'
