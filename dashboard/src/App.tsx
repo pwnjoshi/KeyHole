@@ -97,6 +97,12 @@ function AppContent() {
     }
   };
 
+  // Keep the canonical URL in step with the current route
+  useEffect(() => {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = `https://keyhole.techsangi.com.np${location.pathname}`;
+  }, [location.pathname]);
+
   // Sync wallet address per logged-in user account
   useEffect(() => {
     if (currentUser?.email) {

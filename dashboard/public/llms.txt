@@ -1,0 +1,25 @@
+# Keyhole
+
+> Zero-trust privacy perimeter and verification gateway for autonomous AI agents. Every agent read and SQLite mutation is verified against field-level scope policies, with zero-knowledge proofs, before any backend executes.
+
+## Who it is for
+
+Teams building autonomous AI agents (LangChain, CrewAI, AutoGen, OpenAI) that need to limit what data those agents can see and change.
+
+## Key features
+
+- Field-level exclusion: secret columns, email bodies, DMs, and credentials are stripped before data enters LLM context
+- Four-phase causal pipeline: declared tool call, pre-execution ZK gate, guarded execution, on-chain audit claim
+- SDK wrappers for LangChain, CrewAI, AutoGen, and OpenAI
+- Connectors for Google Workspace, Microsoft 365, Slack, GitHub, Jira, and PostgreSQL
+- Only commitments, nullifiers, counters, and boolean compliance flags are written to the ledger
+
+## Links
+
+- [Home](https://keyhole.techsangi.com.np/)
+- [Live sandbox](https://keyhole.techsangi.com.np/sandbox)
+- [Documentation](https://keyhole.techsangi.com.np/docs)
+- [About](https://keyhole.techsangi.com.np/about)
+- [Source on GitHub](https://github.com/pwnjoshi/Keyhole)
+
+Made by Tech Sangi https://techsangi.com.np

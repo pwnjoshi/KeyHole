@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- Primary SEO Meta Tags -->
-    <title>Keyhole | Cryptographic Zero-Trust Gateway for Autonomous AI Agents</title>
+    <title>Keyhole - Cryptographic Zero-Trust Gateway for Autonomous AI Agents</title>
     <meta name="title" content="Keyhole | Cryptographic Zero-Trust Gateway for Autonomous AI Agents" />
     <meta name="description" content="Keyhole enforces field-level zero-knowledge privacy perimeters and cryptographic proofs for autonomous AI agents across Google Workspace, Microsoft 365, Slack, GitHub, and SQL databases." />
     <meta name="keywords" content="Zero-Knowledge AI Security, ZK Privacy Perimeter, Autonomous AI Agents, LangChain Security, CrewAI Privacy, Prompt Injection Defense, Enterprise AI Governance, SOC 2 AI Compliance, Data Leak Prevention" />
@@ -48,6 +48,12 @@
           "operatingSystem": "All",
           "applicationCategory": "SecurityApplication",
           "description": "Zero-trust privacy perimeter and verification gateway for autonomous AI agents.",
+          "url": "https://keyhole.techsangi.com.np/",
+          "publisher": {
+            "@type": "Organization",
+            "name": "Tech Sangi",
+            "url": "https://techsangi.com.np"
+          },
           "offers": {
             "@type": "Offer",
             "price": "0.00",
@@ -80,7 +86,29 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   </head>
   <body class="bg-[#f8fafc] text-slate-900 font-sans antialiased min-h-screen">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static fallback for crawlers and no-JS clients; React replaces it on mount -->
+      <main style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:sans-serif">
+        <h1>Your AI agent gets a keyhole, not the whole room.</h1>
+        <p>Keyhole is a zero-trust privacy perimeter and verification gateway for autonomous AI agents. It provides causal zero-knowledge enforcement: every read and SQLite mutation is verified against strict field-level scope policies before any backend executes.</p>
+        <h2>Four-Phase Causal Execution Pipeline</h2>
+        <ol>
+          <li><strong>Declared Tool Call</strong> - the agent sends a scoped query or mutation with declared field names, nonce, and budget cost via @keyhole/sdk.</li>
+          <li><strong>Pre-Execution ZK Gate</strong> - Merkle membership, bitmask subset, nullifier, budget, and kill switch are verified before execution.</li>
+          <li><strong>Guarded Execution</strong> - only then does Keyhole run the SQLite transaction or authenticated connector.</li>
+          <li><strong>Audit Settlement</strong> - delivered claims are anchored on-chain before the SQLite COMMIT; failure triggers ROLLBACK.</li>
+        </ol>
+        <h2>Key features</h2>
+        <ul>
+          <li>Field-level exclusion: secret columns, email bodies, DMs, and credentials are stripped before data enters LLM context.</li>
+          <li>SDK wrappers for LangChain, CrewAI, AutoGen, and OpenAI.</li>
+          <li>Connectors for Google Workspace, Microsoft 365, Slack, GitHub, Jira, and PostgreSQL.</li>
+          <li>Only cryptographic commitments, nullifiers, counters, and boolean compliance flags are recorded on the ledger.</li>
+        </ul>
+        <p><a href="/sandbox">Live sandbox</a> | <a href="/docs">Documentation</a> | <a href="/about">About</a> | <a href="/circuit">Circuit explorer</a> | <a href="https://github.com/pwnjoshi/Keyhole">GitHub</a></p>
+        <p>Made by <a href="https://techsangi.com.np">Tech Sangi</a>.</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
